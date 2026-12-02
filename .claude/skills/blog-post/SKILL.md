@@ -18,7 +18,7 @@ The post must work for three readers at once:
 
 ## How to work
 
-- **Topic first.** Propose the topic (topic card below) and wait for approval before writing.
+- **Topic first.** Propose the topic (topic card below) and wait for approval before writing. **Exception — the daily drafting run** (`daily-drafts`): the author has given standing approval, so make each approval call yourself, record it under "Decisions made" in the draft, and keep going.
 - **One topic at a time.** The blog anchors a series; other formats each cover a different detail.
 - **Current news leads.** Build from sources published in the last few days. Older material can support, never lead. A news item older than 5 days loses a 3-filter point.
 - **Data first.** Before proposing topics, read `analytics/reports/latest.md` and `analytics/opportunities.json`. A topic matching a query the site already gets impressions for beats a topic from scratch. If an analytics connector (OpenSEO, Rank Math via a WordPress MCP) is available and `integrations` says so, pull live numbers instead.
@@ -127,7 +127,7 @@ FAQ schema contains **only** the questions and answers visible on the page, word
 
 **Links:** 2–5 internal (descriptive anchors) · 3–5 external to primary sources you've read.
 
-**CTA:** mid-post `cta.mid`, end `cta.end`. Never pitch anything in `author.confidential`.
+**CTA:** mid-post `cta.mid` — preferably linking a page that converts (`key_event_pages` in `analytics/opportunities.json`); end `cta.end`. Never pitch anything in `author.confidential`. If the analytics report's **Clarity UX fixes** list the page you're linking to, link a different one until it's fixed.
 
 **Voice:** `voice.description`. Never use anything in `voice.banned_phrases`. Write to the depth the topic needs.
 
@@ -200,7 +200,12 @@ Internal links to add to older posts · Source cards · Cascade hooks (3 quotabl
 
 **Static sites** (`publishing.platform` = `static` — Next.js, Astro, Hugo, Jekyll, Eleventy): save the post as `content/blog/<date>-<slug>.md` in exactly the output format above, then run `python3 tools/export_post.py content/blog/<file>.md` — it writes the post with front matter (title, description, slug, dates, author, tags, category, image, FAQ) into the site repo set in `publishing.static_site`. The JSON-LD goes in the site's template or the `schema` front-matter field. Commit to the site repo only with an explicit go-ahead.
 
-**With connectors** (only those marked true in `integrations`, and never publish without an explicit go-ahead): WordPress (WordPress.com MCP or a WordPress MCP adapter) — create the post as a **draft**, then run the SEO plugin's checks if available; Google Drive — save the draft for review; Canva — in-post visuals from the brand kit.
+**With connectors** (only those marked true in `integrations`, and never publish without an explicit go-ahead):
+1. **WordPress draft** — WordPress.com connector (WordPress.com or Jetpack-connected sites: `wpcom-mcp-posts-create` with `status: draft`; load its content guide first) or the site's own WordPress MCP adapter. Title, slug, content, excerpt, category, tags. Never `publish`.
+2. **SEO-plugin checks** — if the site exposes Rank Math, Yoast or similar abilities through a WordPress MCP adapter: run the on-page analysis on the saved draft and fix what fails; give the author the exact SEO title, description and focus keyword to set; check the post's schema (if two plugins both output Article/FAQ schema, keep one); check internal/external link counts.
+3. **llms.txt** — if the site has an llms.txt module or plugin, confirm the post appears in `/llms.txt` after publishing.
+4. **Featured image** — follow the theme: if it overlays the title, make it a text-free illustration. In-post charts and frameworks from Canva with the brand kit.
+5. **Notion / Google Drive** — save the draft for review where the author reviews (`integrations.notion`, `integrations.google_drive`).
 
 After approval, offer the `blog-cascade` skill for the distribution set.
 

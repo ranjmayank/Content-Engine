@@ -48,7 +48,7 @@ Two columns: **ON-SCREEN TEXT** (≤8 words per card) | **VOICEOVER** (conversat
 
 - **Quote card line:** under 20 words, the 2–4 words to set in the accent colour marked **like this** (`python3 brand/scripts/make_brand.py --quote "…"` makes a quick card).
 - **Instagram caption:** hook line first, 2–3 short paragraphs, "Full breakdown — link in bio", 5 hashtags from one of the `hashtags` sets (rotate A/B/C).
-- **LinkedIn version** (if `channels.linkedin`): hook, rehook, short paragraphs, takeaway, question, 3–5 hashtags, link in the first comment.
+- **LinkedIn version** (if `channels.linkedin`): written with the `linkedin-posts` skill — two-line hook (claim → twist), rehook, proof, lesson, CTA in `linkedin.cta_style`, 3–6 hashtags, no link in the body.
 
 ## Production (end of output)
 

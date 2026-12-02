@@ -1,12 +1,31 @@
 name: Daily topic email
 
 # Emails today's topic list (or the scanner's top picks if the topic-list task didn't run).
-# Needs: secrets SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS (MAIL_FROM optional), variable MAIL_TO.
+# Sends the moment a topic list is pushed by your Claude scheduled task, plus a daily scheduled run as a backup.
+# At most one email a day (content/topic-lists/.sent); a top-picks fallback is upgraded to the full list if it lands later.
+# Needs: secrets SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS (MAIL_FROM optional), MAIL_TO as a variable or a secret.
+# Note: pushes made by other workflows (GITHUB_TOKEN) don't start this one — the scheduled run covers the Claude API workflow.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "content/topic-lists/20*.email.html"
   schedule:
     - cron: "0 11 * * *"   # engine:email (rewrite with: python3 setup/schedule.py)
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Send again even if today's email already went out"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-writes
+  cancel-in-progress: false
 
 jobs:
   email:
@@ -17,14 +36,14 @@ jobs:
         id: check
         env:
           HOST: ${{ secrets.SMTP_HOST }}
-          TO: ${{ vars.MAIL_TO }}
+          TO: ${{ vars.MAIL_TO || secrets.MAIL_TO }}
         run: |
           if [ -z "$HOST" ] || [ -z "$TO" ]; then echo "Email isn't set up yet — skipping (docs/SETUP.md step 6)."; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
         if: steps.check.outputs.skip != '1'
         with:
           python-version: "3.12"
-      - name: Send today's topic list
+      - name: Send today's topic list (once a day)
         if: steps.check.outputs.skip != '1'
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
@@ -32,6 +51,16 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
-          MAIL_TO: ${{ vars.MAIL_TO }}
-          TOPIC_PAGE_URL: ${{ vars.TOPIC_PAGE_URL }}
-        run: python3 tools/send_topic_email.py
+          MAIL_TO: ${{ vars.MAIL_TO || secrets.MAIL_TO }}
+          TOPIC_PAGE_URL: ${{ vars.TOPIC_PAGE_URL || secrets.TOPIC_PAGE_URL }}
+          FORCE_IN: ${{ inputs.force }}
+        run: |
+          if [ "$FORCE_IN" = "true" ]; then python3 tools/send_topic_email.py --force; else python3 tools/send_topic_email.py; fi
+      - name: Record that today's email went out
+        if: steps.check.outputs.skip != '1'
+        run: |
+          git config user.name "topic-email-bot"
+          git config user.email "topic-email-bot@users.noreply.github.com"
+          git add content/topic-lists/.sent 2>/dev/null || true
+          git diff --staged --quiet || git commit -m "Topic email sent $(date -u +%F) [skip ci]"
+          git pull --rebase && git push

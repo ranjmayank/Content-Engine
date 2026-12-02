@@ -93,6 +93,8 @@ def main():
         bing = has("BING_API_KEY") and has("BING_SITE_URL")
         add(2, "Bing Webmaster Tools", "yes" if bing else "skip", "BING_API_KEY + BING_SITE_URL",
             "" if bing else f"{GUIDE} → Part 2, step B (optional, recommended)")
+        add(2, "Microsoft Clarity", "yes" if has("CLARITY_API_TOKEN") else "skip", "CLARITY_API_TOKEN",
+            "" if has("CLARITY_API_TOKEN") else f"{GUIDE} → Part 2, step B2 (optional)")
         keys = ("SMTP_HOST", "SMTP_USER", "SMTP_PASS", "MAIL_TO")
         missing = [k for k in keys if not has(k)]
         st = "yes" if not missing else ("skip" if len(missing) == len(keys) else "warn")
@@ -103,6 +105,9 @@ def main():
         add(3, "Daily topic list", "yes" if (claude or tl) else "skip",
             ("Claude API key set" if claude else "") + (f" · latest list {date_in_name(tl)}" if tl else ""),
             "" if (claude or tl) else f"{GUIDE} → Part 3 (optional)")
+        dr = newest("content/drafts/2*.json")
+        add(3, "Daily drafts", "yes" if dr else "skip", f"latest drafts {date_in_name(dr)}" if dr else "no drafting run yet",
+            "" if dr else "docs/START-HERE.md → Part 3, step D (optional)")
         add(3, "Notion", "yes" if has("NOTION_TOKEN") and has("NOTION_DATABASE_ID") else "skip", "NOTION_TOKEN + NOTION_DATABASE_ID",
             "" if has("NOTION_TOKEN") else "docs/integrations.md → Notion (optional)")
         add(3, "PageSpeed", "yes" if has("PSI_API_KEY") else "skip", "PSI_API_KEY", "" if has("PSI_API_KEY") else "docs/integrations.md (optional)")

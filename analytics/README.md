@@ -1,7 +1,7 @@
-# Search & analytics layer — Search Console + GA4
+# Search & analytics layer — Search Console, GA4, Bing Webmaster Tools, Microsoft Clarity
 
 Every morning (at `cadence.times.analytics`) the "Daily search & analytics pull" workflow:
-1. `fetch.py` pulls your site's **Google Search Console** (queries, pages, query × page, daily totals) and **GA4** (landing page × source × medium × channel, daily sessions) for the last 28 days with data and the 28 days before. Files land in `data/YYYY-MM-DD/` (the last 14 pulls are kept).
+1. `fetch.py` pulls your site's **Google Search Console** (queries, pages, query × page, daily totals) and **GA4** (landing page × source × medium × channel, daily sessions) for the last 28 days with data and the 28 days before, plus **Bing Webmaster Tools** (queries and pages) and **Microsoft Clarity** (yesterday's UX metrics, appended to `clarity/history.csv` because Clarity's export only keeps 1–3 days). Files land in `data/YYYY-MM-DD/` (the last 14 pulls are kept).
 2. `analyze.py` writes `reports/latest.md` (plus a dated copy) and `opportunities.json`. On Mondays it adds a row to `tracker/weekly-tracker.csv`.
 3. The topic-list task and the skills (`blog-post`, `search-analytics`, `weekly-plan`) read `opportunities.json`.
 
@@ -18,6 +18,8 @@ Every morning (at `cadence.times.analytics`) the "Daily search & analytics pull"
 | 7 | Cannibalisation | Two pages splitting one query → pick an owner |
 | 8 | AI assistant referrals | Sessions from ChatGPT, Perplexity, Gemini, Copilot, Claude — by source and landing page |
 | 9 | Channels + converting pages | Where sessions come from; which pages produce key events (newsletter sign-ups) |
+| 10 | Bing | Top Bing queries and Bing-only demand — Bing's index feeds Copilot and ChatGPT search |
+| 11 | Clarity | UX fixes (rage/dead clicks, quick-backs, excessive scroll, JS errors, shallow scroll per page), pages by sessions, channel cross-check — fix these before sending a page more traffic |
 
 Thresholds (minimum impressions etc.) are at the top of `analyze.py` and are set for a small site — raise them as traffic grows.
 
@@ -35,6 +37,8 @@ Thresholds (minimum impressions etc.) are at the top of `analyze.py` and are set
 5. **Run it once:** Actions → "Daily search & analytics pull" → Run workflow. Check `analytics/reports/latest.md`.
 6. **Recommended in GA4:** mark the newsletter sign-up as a **key event**, so section 9 shows which pages convert.
 
+**Bing and Clarity (optional):** secret `BING_API_KEY` + variable `BING_SITE_URL` (Bing Webmaster Tools → Settings → API access), and secret `CLARITY_API_TOKEN` (Clarity → Settings → Data export → Generate new API token). See `docs/SETUP.md` step 5.
+
 Never commit the JSON key; `.gitignore` blocks the usual file names.
 
 ## Running it by hand
@@ -43,6 +47,7 @@ Never commit the JSON key; `.gitignore` blocks the usual file names.
 pip install google-auth requests
 export GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json   # or GOOGLE_SERVICE_ACCOUNT_JSON='{…}'
 export GSC_SITE_URL=sc-domain:example.com GA4_PROPERTY_ID=123456789
+export BING_API_KEY=… BING_SITE_URL=https://example.com/ CLARITY_API_TOKEN=…   # optional
 python3 analytics/fetch.py && python3 analytics/analyze.py
 ```
 

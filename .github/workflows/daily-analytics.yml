@@ -1,7 +1,7 @@
 name: Daily search & analytics pull
 
-# Pulls Google Search Console + GA4 (+ Bing Webmaster Tools if BING_API_KEY is set), writes analytics/reports/latest.md and analytics/opportunities.json.
-# Needs: secret GOOGLE_SERVICE_ACCOUNT_JSON + variables GSC_SITE_URL / GA4_PROPERTY_ID, and/or secret BING_API_KEY + variable BING_SITE_URL (docs/SETUP.md step 5).
+# Pulls Google Search Console + GA4 (+ Bing Webmaster Tools if BING_API_KEY is set, + Microsoft Clarity if CLARITY_API_TOKEN is set), writes analytics/reports/latest.md and analytics/opportunities.json.
+# Needs: secret GOOGLE_SERVICE_ACCOUNT_JSON + variables GSC_SITE_URL / GA4_PROPERTY_ID, and/or secret BING_API_KEY + variable BING_SITE_URL, and/or secret CLARITY_API_TOKEN (docs/SETUP.md step 5).
 # Skips quietly until they are set.
 
 on:
@@ -26,15 +26,16 @@ jobs:
         env:
           KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           BING: ${{ secrets.BING_API_KEY }}
+          CLARITY: ${{ secrets.CLARITY_API_TOKEN }}
         run: |
-          if [ -z "$KEY" ] && [ -z "$BING" ]; then echo "No GOOGLE_SERVICE_ACCOUNT_JSON or BING_API_KEY yet — skipping (docs/SETUP.md step 5)."; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+          if [ -z "$KEY" ] && [ -z "$BING" ] && [ -z "$CLARITY" ]; then echo "No GOOGLE_SERVICE_ACCOUNT_JSON, BING_API_KEY or CLARITY_API_TOKEN yet — skipping (docs/SETUP.md step 5)."; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
         if: steps.check.outputs.skip != '1'
         with:
           python-version: "3.12"
       - run: pip install google-auth requests
         if: steps.check.outputs.skip != '1'
-      - name: Pull Search Console + GA4
+      - name: Pull Search Console, GA4, Bing and Clarity
         if: steps.check.outputs.skip != '1'
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
@@ -42,6 +43,7 @@ jobs:
           GA4_PROPERTY_ID: ${{ vars.GA4_PROPERTY_ID }}
           BING_API_KEY: ${{ secrets.BING_API_KEY }}
           BING_SITE_URL: ${{ vars.BING_SITE_URL }}
+          CLARITY_API_TOKEN: ${{ secrets.CLARITY_API_TOKEN }}
         run: python3 analytics/fetch.py
       - name: Analyse (Mondays also add the weekly tracker row)
         if: steps.check.outputs.skip != '1'

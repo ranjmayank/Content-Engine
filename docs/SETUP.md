@@ -104,9 +104,15 @@ From now on the scan runs daily and the audit weekly. To re-report the last few 
 3. GitHub: secret `BING_API_KEY`, variable `BING_SITE_URL` = your site exactly as listed in Bing (e.g. `https://example.com/`).
 The next pull adds Bing clicks and impressions to the scorecard, Bing's top queries, and **Bing-only demand** — queries Bing shows you for that Google doesn't yet.
 
-Either source can be left out; the job pulls what it can. **Never commit the JSON key** — `.gitignore` blocks the usual names.
+**Microsoft Clarity (optional — what visitors actually do on the page):**
+1. clarity.microsoft.com → your project (install the Clarity tag on the site first, directly or via Google Tag Manager).
+2. **Settings → Data export → Generate new API token** → copy.
+3. GitHub: secret `CLARITY_API_TOKEN`.
+Clarity's export API only keeps the last 1–3 days, so each daily pull appends yesterday to `analytics/clarity/history.csv`; the report's **Clarity** section (UX fixes: rage clicks, dead clicks, quick-backs, shallow scroll per page) fills in over the first weeks.
 
-## 6. Email the topic list (optional)
+Any source can be left out; the job pulls what it can. **Never commit the JSON key** — `.gitignore` blocks the usual names.
+
+## 6. Email the topic list and the drafts (optional)
 
 Gmail: turn on 2-step verification → myaccount.google.com/apppasswords → create an app password. Then in GitHub *Secrets and variables → Actions*:
 
@@ -117,10 +123,12 @@ Gmail: turn on 2-step verification → myaccount.google.com/apppasswords → cre
 | `SMTP_USER` | secret | your Gmail address |
 | `SMTP_PASS` | secret | the app password |
 | `MAIL_FROM` | secret (optional) | sender address |
-| `MAIL_TO` | variable | where to send it (comma-separate several) |
+| `MAIL_TO` | variable (or secret) | where to send it (separate several with commas, spaces or new lines) |
 | `TOPIC_PAGE_URL` | variable (optional) | a published page of the topic list |
 
-Run **Daily topic email** once to test. If the Claude topic-list task hasn't run that day, the email contains the scanner's top picks instead.
+Run **Daily topic email** once to test. It sends the moment a topic list is pushed by your Claude task, with the scheduled run as a backup; at most one email a day (`content/topic-lists/.sent`; tick *force* to resend). If no list was built, the email contains the scanner's top picks instead — upgraded to the full list if it lands later that day.
+
+The **Daily drafts email** uses the same settings: it fires when the daily drafting run pushes `content/drafts/<date>.json` (step 7).
 
 ## 7. Claude
 
@@ -130,8 +138,9 @@ Run **Daily topic email** once to test. If the Claude topic-list task hasn't run
   - **Claude scheduled task:** create one at your `cadence.times.topic_list` with the prompt in `.claude/skills/topic-list/SKILL.md` (it needs push access to your repo).
   - **Claude API workflow (no app needed):** add the secret `ANTHROPIC_API_KEY` (console.anthropic.com → API keys). The **Daily topic list (Claude API)** workflow then builds the list at the same time each day; it usually costs a few cents a day. Optional variables: `CLAUDE_MODEL`, `TOPIC_WEB_SEARCH=0` to turn off web search.
   Either way the list lands in `content/topic-lists/<date>.json` before the email goes out.
+- **Daily drafts (optional):** create a second Claude scheduled task at `cadence.times.drafts` with the prompt in `.claude/skills/daily-drafts/SKILL.md`. Each day it picks one topic, writes the blog/decode post, LinkedIn post or carousel, Medium article and Reel script with the skills, reviews each with `content-feedback`, saves them to Notion (optional: `python3 setup/create_notion_db.py --drafts <page-id>`) and the repo, and its push emails you a "drafts done" note. Nothing is published.
 
-Try: "plan my week", "what should I write today?", "audit my site", "how is the site doing?", "are we cited in AI answers?", "review this draft".
+Try: "write today's drafts", "plan my week", "what should I write today?", "audit my site", "how is the site doing?", "are we cited in AI answers?", "review this draft".
 
 ## 8. Optional integrations
 

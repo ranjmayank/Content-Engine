@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Pull your site's numbers from Google Search Console, Google Analytics 4 and Bing Webmaster Tools.
+Pull your site's numbers from Google Search Console, Google Analytics 4, Bing Webmaster Tools
+and Microsoft Clarity.
 
 Writes one folder per run: analytics/data/YYYY-MM-DD/
   gsc_query_page_cur.csv / _prev.csv   query × page, last 28 days vs the 28 before
@@ -13,6 +14,9 @@ Writes one folder per run: analytics/data/YYYY-MM-DD/
   bing_page_cur.csv / _prev.csv        Bing pages
   meta.json                            the date windows used
 
+Microsoft Clarity only keeps the last 1–3 days in its export API (10 calls a day), so each run
+appends yesterday's numbers to analytics/clarity/history.csv, which builds up the 28-day view.
+
 Search Console data lags 2–3 days, so windows end 3 days ago.
 
 Settings (GitHub secrets / variables, or environment variables locally):
@@ -21,7 +25,8 @@ Settings (GitHub secrets / variables, or environment variables locally):
   GSC_SITE_URL     e.g. sc-domain:example.com  or  https://example.com/
   GA4_PROPERTY_ID  the numeric property ID, e.g. 123456789
   BING_API_KEY     Bing Webmaster Tools API key (Settings → API access); BING_SITE_URL e.g. https://example.com/
-Either source can be missing: the script pulls what it can and says what it skipped.
+  CLARITY_API_TOKEN  Clarity project → Settings → Data export → Generate new API token
+Any source can be missing: the script pulls what it can and says what it skipped.
 
 Usage: python3 analytics/fetch.py [--days 28]
 """
@@ -159,6 +164,59 @@ def pull_bing(site, key, out, cur, prev):
         write_csv(f"{out}/bing_page_{tag}.csv", ["page"] + m, bing_window(pg, a, b, "Query"))
 
 
+# ---------------------------------------------------------------- Microsoft Clarity
+
+CLARITY_DIMENSIONS = [None, "URL", "Channel"]      # 3 of the 10 calls Clarity allows per day
+
+
+def clarity_call(token, dimension=None, days=1):
+    import urllib.request
+    q = {"numOfDays": days}
+    if dimension:
+        q["dimension1"] = dimension
+    url = "https://www.clarity.ms/export-data/api/v1/project-live-insights?" + urllib.parse.urlencode(q)
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "Authorization": f"Bearer {token}"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def pull_clarity(token, day):
+    """Append one row per (day, dimension, value, metric) to analytics/clarity/history.csv."""
+    hist_dir = os.path.join(HERE, "clarity")
+    os.makedirs(hist_dir, exist_ok=True)
+    path = os.path.join(hist_dir, "history.csv")
+    header = ["date", "dimension", "value", "metric", "field", "number"]
+    seen = set()
+    if os.path.exists(path):
+        with open(path, newline="") as f:
+            for r in csv.DictReader(f):
+                seen.add((r["date"], r["dimension"]))
+    new = []
+    for dim in CLARITY_DIMENSIONS:
+        dname = dim or "Total"
+        if (day, dname) in seen:
+            continue
+        for block in clarity_call(token, dim) or []:
+            metric = block.get("metricName", "")
+            for info in block.get("information", []) or []:
+                value = str(info.get(dim, "")) if dim else "all"
+                for k, v in info.items():
+                    if k == dim:
+                        continue
+                    try:
+                        n = float(v)
+                    except (TypeError, ValueError):
+                        continue
+                    new.append([day, dname, value, metric, k, n])
+    exists = os.path.exists(path)
+    with open(path, "a", newline="") as f:
+        w = csv.writer(f)
+        if not exists:
+            w.writerow(header)
+        w.writerows(new)
+    return len(new)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=28, help="window length (default 28)")
@@ -171,9 +229,11 @@ def main():
     daily = (end - dt.timedelta(days=89), end)
 
     s = session()
-    bing_key, bing_site = os.environ.get("BING_API_KEY"), os.environ.get("BING_SITE_URL")
-    if s is None and not bing_key:
-        print("No Google credentials (GOOGLE_SERVICE_ACCOUNT_JSON) and no BING_API_KEY. Skipping — see analytics/README.md.")
+    bing_key = os.environ.get("BING_API_KEY") or os.environ.get("BING_WEBMASTER_API_KEY")
+    bing_site = os.environ.get("BING_SITE_URL")
+    ctoken = os.environ.get("CLARITY_API_TOKEN")
+    if s is None and not bing_key and not ctoken:
+        print("No Google credentials (GOOGLE_SERVICE_ACCOUNT_JSON), BING_API_KEY or CLARITY_API_TOKEN. Skipping — see analytics/README.md.")
         return 0
     out = os.path.join(HERE, "data", today.isoformat())
     os.makedirs(out, exist_ok=True)
@@ -208,6 +268,15 @@ def main():
             failed.append(f"Bing: {e}")
     elif bing_key:
         print("BING_SITE_URL not set; skipped Bing.")
+    if ctoken:
+        try:
+            n = pull_clarity(ctoken, (today - dt.timedelta(days=1)).isoformat())
+            meta["sources"].append("clarity")
+            print(f"Clarity: added {n} rows to analytics/clarity/history.csv")
+        except Exception as e:
+            failed.append(f"Clarity: {e}")
+    else:
+        print("CLARITY_API_TOKEN not set; skipped Clarity.")
     meta["errors"] = failed
     json.dump(meta, open(os.path.join(out, "meta.json"), "w"), indent=2)
     for f in failed:

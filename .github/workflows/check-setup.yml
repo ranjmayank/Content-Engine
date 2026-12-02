@@ -24,10 +24,11 @@ jobs:
           GA4_PROPERTY_ID: ${{ vars.GA4_PROPERTY_ID }}
           BING_API_KEY: ${{ secrets.BING_API_KEY }}
           BING_SITE_URL: ${{ vars.BING_SITE_URL }}
+          CLARITY_API_TOKEN: ${{ secrets.CLARITY_API_TOKEN }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
-          MAIL_TO: ${{ vars.MAIL_TO }}
+          MAIL_TO: ${{ vars.MAIL_TO || secrets.MAIL_TO }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}

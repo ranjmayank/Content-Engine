@@ -157,11 +157,13 @@ def interview(cur, preset_name=None):
         "decode_posts_per_week": int(ask("Short decode posts (400–700 words) per week", str(cad.get("decode_posts_per_week", 3)))),
         "linkedin_per_week": int(ask("LinkedIn posts per week", str(cad.get("linkedin_per_week", 5)))),
         "instagram_per_day": int(ask("Instagram posts per day", str(cad.get("instagram_per_day", 1)))),
+        "deep_days": ask_list("Deep-post days for the daily drafting run", cad.get("deep_days", ["Tue", "Fri"])),
         "times": {
             "analytics": ask("Time for the daily analytics pull (HH:MM local)", t.get("analytics", "07:45")),
             "scan": ask("Time for the daily news scan", t.get("scan", "08:00")),
             "topic_list": ask("Time for the Claude topic-list task (set it in Claude's scheduled tasks)", t.get("topic_list", "10:15")),
-            "email": ask("Time for the topic email", t.get("email", "11:00")),
+            "email": ask("Time for the topic email (backup — it also sends the moment the list is pushed)", t.get("email", "11:00")),
+            "drafts": ask("Time for the Claude daily-drafts task (set it in Claude's scheduled tasks)", t.get("drafts", "11:45")),
             "seo_audit": ask("Weekly SEO audit (Day HH:MM)", t.get("seo_audit", "Mon 07:00")),
         }}
     print("\n— Voice and look —")
@@ -231,8 +233,10 @@ Read `engine.config.json` at the start of any content task: it holds the brand, 
 
 - Scope: {len(n['pillars'])} pillars only — {pillars}. Never: {oos}.{goes}
 - Audience: {n['audience']}{(' — mostly in ' + n['region']) if n.get('region') else ''}. Write in {n.get('language') or 'English'}.
-- Propose the topic first and wait for approval before writing; one topic at a time, covered across formats.
-- Build from current, dated sources: the newest digest in `scanner/sources/digests/`, and check `analytics/opportunities.json` / `analytics/reports/latest.md` before proposing topics — the site's own Search Console and GA4 data come first.
+- Propose the topic first and wait for approval before writing; one topic at a time, covered across formats. (The scheduled `daily-drafts` run has standing approval: it decides, records "Decisions made", and never publishes.)
+- Review every draft with `content-feedback` before handing it over; fix every Must fix.
+- LinkedIn: `linkedin-posts` writes; `.claude/references/linkedin-bundle.md` holds the shared rules; `voice-profile.md` and `story-bank.md` hold the author's voice, proven posts and real numbers.
+- Build from current, dated sources: the newest digest in `scanner/sources/digests/`, and check `analytics/opportunities.json` / `analytics/reports/latest.md` before proposing topics — the site's own Search Console, GA4, Bing and Clarity data come first.
 - Check `seo-audit/reports/latest.md` before publishing advice: fix critical site issues before writing more content.
 - Never invent numbers. Every figure needs a dated source; site numbers need their date window.
 - Write as {a['name']}: {cfg['voice']['description']}. Never use: {', '.join(cfg['voice']['banned_phrases'])}.{conf}

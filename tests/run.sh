@@ -98,6 +98,51 @@ python3 tests/make_demo_analytics.py "$WORK/data/2026-01-15" >/dev/null
 python3 analytics/analyze.py --data "$WORK/data/2026-01-15" >/dev/null
 grep -q "Bing-only demand" analytics/reports/latest.md && grep -q "Striking distance" analytics/reports/latest.md && ok "report with Search Console, GA4 and Bing sections"
 
+echo "7b. Clarity history in the report"
+mkdir -p analytics/clarity
+cat > analytics/clarity/history.csv <<'CSV'
+date,dimension,value,metric,field,number
+2026-01-10,Total,all,Traffic,totalSessionCount,40
+2026-01-10,URL,https://example.com/pricing,Traffic,totalSessionCount,12
+2026-01-10,URL,https://example.com/pricing,RageClickCount,sessionsWithMetricPercentage,9
+2026-01-10,Channel,Organic,Traffic,totalSessionCount,25
+CSV
+python3 analytics/analyze.py --data "$WORK/data/2026-01-15" >/dev/null
+grep -q "11a. UX fixes" analytics/reports/latest.md && grep -q "/pricing" analytics/reports/latest.md && ok "Clarity UX fixes section"
+rm -rf analytics/clarity/history.csv
+
+echo "7c. emails (dry run, no SMTP)"
+TODAY=$(python3 -c "import sys; sys.path.insert(0,'tools'); import engine_config as E; print(E.today())")
+cp content/topic-lists/2026-01-15.email.html "content/topic-lists/$TODAY.email.html"
+python3 tools/send_topic_email.py --dry-run | head -1 | grep -q "topics — $TODAY" && ok "topic email builds from today's list"
+cat > "content/drafts/$TODAY.json" <<JSON
+{"date":"$TODAY","status":"partial","day_type":"Decode","topic_id":"t1","topic":"Test topic","pillar":"Pricing & packaging",
+ "why":"because","drafts":[{"format":"Decode post","title":"A <b>title</b>","file":"content/decode/x.md","words":600,"score_before":"6/10","score_after":"8/10"}],
+ "needs_attention":["check source"],"runner_up":["t2"]}
+JSON
+OUT=$(python3 tools/send_drafts_email.py --dry-run)
+echo "$OUT" | head -1 | grep -q "drafts partly done — $TODAY: Test topic" && echo "$OUT" | grep -q "6/10 → <b>8/10</b>" \
+  && echo "$OUT" | grep -q "A &lt;b&gt;title&lt;/b&gt;" && ok "drafts email: subject, scores, escaping"
+python3 tools/send_drafts_email.py --date 1999-01-01 | grep -q "No drafts manifest" && ok "drafts email skips a missing day"
+(MAIL_TO="" SMTP_HOST="" python3 tools/send_drafts_email.py 2>&1 || true) | grep -q "MAIL_TO" && ok "drafts email refuses without settings"
+python3 -c "import sys; sys.path.insert(0,'tools'); import os; os.environ['MAIL_TO']='a@x.com,\n b@y.com; c@z.com'; import mailer; assert mailer.recipients()==['a@x.com','b@y.com','c@z.com']" && ok "MAIL_TO parsing"
+
+echo "7d. skills and references"
+for f in .claude/skills/*/SKILL.md; do head -4 "$f" | grep -q "^name: " && head -4 "$f" | grep -q "^description: " || { echo "bad front matter: $f"; exit 1; }; done
+python3 - <<'PY'
+import re, glob, os
+bad = []
+for f in glob.glob(".claude/**/*.md", recursive=True):
+    for m in re.findall(r"`(\.\./[^`]+?\.md|references/[^`]+?\.md)`", open(f).read()):
+        base = os.path.dirname(f)
+        cands = [os.path.normpath(os.path.join(base, m)), os.path.normpath(os.path.join(".claude", m)),
+                 os.path.normpath(os.path.join(os.path.dirname(base), m)), os.path.normpath(os.path.join(base, "..", "..", m))]
+        if not any(os.path.exists(c) for c in cands):
+            bad.append(f"{f}: {m}")
+assert not bad, "missing referenced files:\n" + "\n".join(bad)
+PY
+ok "every skill has front matter; referenced files exist"
+
 echo "8. schedules"
 python3 setup/schedule.py --dry-run | grep -q "cron" && ok "cron conversion"
 echo "All tests passed."

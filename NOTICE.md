@@ -1,5 +1,35 @@
 # Third-party notices
 
+## linkedin-skills
+The LinkedIn engagement skills (`.claude/skills/linkedin-*` except `linkedin-posts`), the shared references in
+`.claude/references/` and the hook-formula, humanizer and repurpose rules in `linkedin-posts` are adapted from
+linkedin-skills by Sergey Bulaev (https://github.com/sergebulaev/linkedin-skills). Adapted to run without scraping
+or posting tools and to read this engine's `engine.config.json`.
+
+```
+MIT License
+
+Copyright (c) 2026 Sergey Bulaev
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## OpenSEO
 The SEO audit's issue set, severities and thresholds (`seo-audit/issues.py`) are adapted from OpenSEO
 (https://github.com/every-app/open-seo — `src/shared/audit-issues.ts`, `src/server/lib/audit/issues/page-reporters.ts`).

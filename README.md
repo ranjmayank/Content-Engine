@@ -1,6 +1,6 @@
 # Content Engine
 
-**An open-source content operating system for one person or a small team: news in your niche + your own search data → ranked topics every morning → blog posts, LinkedIn posts, carousels and Reels written by Claude → a weekly SEO & AI-search audit that tells you what to fix.**
+**An open-source content operating system for one person or a small team: news in your niche + your own search data → ranked topics every morning → the day's drafts (blog, LinkedIn carousel, Medium, Reel) written and self-reviewed by Claude, emailed to you for approval → a weekly SEO & AI-search audit that tells you what to fix.**
 
 It runs on free GitHub Actions and Claude skills. Pick a niche preset (or define your own pillars), answer a few questions, and every script and skill adapts to you — in your language, on WordPress or a static site.
 
@@ -11,11 +11,15 @@ It runs on free GitHub Actions and Claude skills. Pick a niche preset (or define
 ```
  Your sources (RSS / sitemaps) ──► News scanner ─────────────┐  daily, GitHub Actions
  Search Console + GA4 + Bing ───► Analytics report ──────────┤  daily, GitHub Actions
+ + Microsoft Clarity
  Your website ──────────────────► SEO & AI-search audit ─────┤  weekly, GitHub Actions
                                                              ▼
                     Topic list (Claude task or Claude API workflow) ──► email to you
                                                              ▼
-   Claude skills: blog post · decode post · LinkedIn · carousel · Reel · Medium · weekly plan · audit fixes
+   Daily drafts (Claude task): blog/decode · LinkedIn carousel · Medium · Reel script
+      each reviewed with content-feedback ──► Notion + repo ──► "drafts done" email
+                                                             ▼
+   25 Claude skills: writing · LinkedIn engagement · planning · analytics · audit
                                                              ▼
                      Your site first ──► LinkedIn · Instagram · Medium · newsletter
 ```
@@ -25,13 +29,14 @@ It runs on free GitHub Actions and Claude skills. Pick a niche preset (or define
 | Feature | What it does | Needs |
 |---|---|---|
 | **News scanner** | Reads 50–80 sources (RSS or sitemap), opens each new article, pulls the summary, numbers and a quote, tags it by your pillars, ranks it, writes a daily digest | Nothing — works on day one |
-| **Search analytics** | Pulls Google Search Console, GA4 and Bing Webmaster Tools daily and finds striking-distance queries, CTR fixes, pages to refresh, content gaps, question queries, cannibalisation, AI-assistant referrals and Bing-only demand | A free Google service account; a free Bing API key |
+| **Search analytics** | Pulls Google Search Console, GA4, Bing Webmaster Tools and Microsoft Clarity daily and finds striking-distance queries, CTR fixes, pages to refresh, content gaps, question queries, cannibalisation, AI-assistant referrals, Bing-only demand and **UX fixes** (rage clicks, dead clicks, quick exits, shallow scroll) | A free Google service account; free Bing and Clarity keys |
 | **SEO & AI-search audit** | Weekly crawl, 60+ checks: broken links (internal and outbound), redirects, titles, metas, H1s, thin/duplicate content, canonicals, noindex, sitemap hygiene and freshness, orphan pages, hreflang, heavy and unsized images, link text, schema (incl. FAQ-vs-page), Open Graph, mixed content, HTTPS — **plus which AI crawlers (ChatGPT, Perplexity, Claude, Gemini) can read you**, llms.txt, optional JavaScript rendering and Core Web Vitals | Nothing (PageSpeed key, Playwright optional) |
-| **Daily topic list** | 8–12 news topics + 2–4 "from your data" topics with facts, sources, angle and fan-out queries; rendered as markdown, an email and a web page | A Claude scheduled task **or** a Claude API key; SMTP for email |
-| **15 Claude skills** | Blog posts (AEO + SEO), decode posts, LinkedIn posts & carousels, X threads, Reels/Shorts (script → video with Remotion), Medium articles, the newsletter, the blog cascade, pre-publish feedback, weekly planning, search analytics, SEO audit, AI-visibility tracking, topic list, and a setup interview | Claude (claude.ai or Claude Code) |
+| **Daily topic list** | 8–12 news topics + 2–4 "from your data" topics with facts, sources, angle and fan-out queries; rendered as markdown, an email (sent the moment it's ready, once a day) and a web page | A Claude scheduled task **or** a Claude API key; SMTP for email |
+| **Daily drafts** | Picks one topic a day and writes the blog/decode post, LinkedIn carousel + caption, Medium article and Reel script with the skills; reviews each with `content-feedback`, fixes and re-scores; saves to Notion and the repo; emails you a "drafts done" note with scores and links. Never publishes | A Claude scheduled task; Notion optional; SMTP for the email |
+| **25 Claude skills** | **Writing:** blog posts (AEO + SEO), decode posts, LinkedIn posts & carousels in your proven style, X threads, Reels/Shorts (script → video with Remotion), Medium articles, the newsletter, the blog cascade · **Review:** brutally honest pre-publish feedback (Google Search Central, E-E-A-T, AEO, scorecard, rewrite, verdict) · **LinkedIn engagement:** comment drafter, reply handler, thread monitor, engager analytics, story-bank interviewer, humanizer/audit, hook extractor, profile optimizer, employee advocacy · **Ops:** daily drafts, weekly planning, topic list, search analytics, SEO audit, AI-visibility tracking, setup interview | Claude (claude.ai or Claude Code) |
 | **Publishing** | WordPress drafts through a connector, or Markdown + front matter for Next.js, Astro, Hugo, Jekyll and Eleventy (`tools/export_post.py`) | Optional |
 | **Brand kit generator** | Avatar, wordmarks, OG image, LinkedIn/Facebook covers and a quote card from your colours | Pillow |
-| **Optional integrations** | Notion Fuel Database, OpenSEO (backlinks, rankings, AI visibility), WordPress drafts, Canva, a social scheduler | Your own accounts |
+| **Integrations** | Email (any SMTP) · Notion (Fuel Database + Daily Content Drafts) · OpenSEO (backlinks, rankings, AI visibility) · WordPress drafts + Rank Math/Yoast checks · Canva · PostZen or another scheduler · beehiiv · Google Drive · Vercel · Medium — see [docs/integrations.md](docs/integrations.md) | Your own accounts |
 
 **Niche presets:** AI in marketing & SEO · AI for business & AI security · B2B SaaS · E-commerce & DTC · Personal finance · Health & fitness · Travel · Local business · Developer tools · or start blank. The first two ship with 58–77 tested sources; the others ship 8–13 well-known starter sites whose feeds are found on the first run — add the sites you read the same way.
 
@@ -59,6 +64,8 @@ Open the repo in **Claude Code**, or add it to a **claude.ai project** (or a Cla
 - "Distribute this post" → `blog-cascade` · "Write the LinkedIn post" → `linkedin-posts` · "Make a reel" → `reel`
 - "How is the site doing?" → `search-analytics` · "Audit my site" → `seo-audit` · "Are we cited in AI answers?" → `ai-visibility`
 - "Review this draft" → `content-feedback` · "Write this week's newsletter" → `newsletter` · "Make it a thread" → `x-thread`
+- "Write today's drafts" → `daily-drafts` (or schedule it — see [docs/START-HERE.md](docs/START-HERE.md#d-daily-drafts-written-for-you-optional))
+- "Draft a comment on this post" → `linkedin-comment-drafter` · "Reply to these comments" → `linkedin-reply-handler` · "Interview me for my story bank" → `linkedin-interviewer` · "Audit this post for AI tells" → `linkedin-humanizer` · "Review my LinkedIn profile" → `linkedin-profile-optimizer`
 
 In claude.ai you can also upload a skill folder under **Customize → Skills**, so it's available outside the repo.
 
@@ -69,15 +76,16 @@ In claude.ai you can also upload a skill folder under **Customize → Skills**, 
 | `engine.config.json` | **Your settings** (written by `setup/init.py`; see `engine.config.example.json`) |
 | `setup/` | `quick.py` (6-question setup, also behind the **1 · Set up my engine** workflow), `init.py` (full setup), `check.py` (**2 · Check my setup**), `presets/` (niches), `discover_feed.py` (add sources), `schedule.py` (local times → cron), `create_notion_db.py` |
 | `scanner/` | `fuel_scanner.py` + `sources/` (sources.json, territories.json, digests, SOURCES.md health report) |
-| `analytics/` | `fetch.py` (Search Console + GA4), `analyze.py` (report + opportunities.json), `reports/` |
+| `analytics/` | `fetch.py` (Search Console, GA4, Bing, Clarity), `analyze.py` (report + opportunities.json), `reports/`, `clarity/history.csv` |
 | `seo-audit/` | `audit.py` (crawler), `issues.py` (every check, why it matters, how to fix), `reports/` |
-| `tools/` | Topic-list builder (Claude API), renderer and email sender; static-site export |
-| `.claude/skills/` | The 15 Claude skills |
-| `.github/workflows/` | Daily analytics, scan, topic list (Claude API) and email; weekly audit; tests |
+| `tools/` | Topic-list builder (Claude API), renderer, topic and drafts email senders (`mailer.py`); static-site export |
+| `.claude/skills/` | The 25 Claude skills |
+| `.claude/references/` | Shared LinkedIn rules, hook formulas, reach references, and your `voice-profile.md` and `story-bank.md` templates |
+| `.github/workflows/` | Daily analytics, scan, topic list (Claude API), topic email, drafts email; weekly audit; tests |
 | `docs/` | Setup, access, updating, customising, integrations, production kit, launch checklist, daily cadence, content system, troubleshooting |
 | `examples/` | Sample outputs and screenshots (from a fictional demo site) |
 | `tests/` | End-to-end smoke test with a fixture site (`bash tests/run.sh`) |
-| `brand/`, `content/`, `templates/`, `tracker/` | Brand kit, drafts and topic lists, copy-paste prompts, weekly numbers |
+| `brand/`, `content/`, `templates/`, `tracker/` | Brand kit, drafts (blog, decode, LinkedIn, Medium, Instagram), topic lists and daily-drafts manifests, copy-paste prompts, weekly numbers |
 
 ## Principles baked into the skills
 
@@ -90,7 +98,7 @@ In claude.ai you can also upload a skill folder under **Customize → Skills**, 
 ## Credits and licence
 
 MIT — see [LICENSE](LICENSE). Built by **[Mayank Ranjan](https://ranjanmayank.in)** ([LinkedIn](https://www.linkedin.com/in/ranjanmayank-mr/)) from the engines he runs for his own sites.
-The SEO audit's issue set and thresholds are adapted from **[OpenSEO](https://github.com/every-app/open-seo)** (MIT). Fonts: Outfit and Geist Mono (SIL Open Font License). See [NOTICE.md](NOTICE.md).
+The SEO audit's issue set and thresholds are adapted from **[OpenSEO](https://github.com/every-app/open-seo)** (MIT). The LinkedIn engagement skills, hook formulas and reach references are adapted from **[linkedin-skills](https://github.com/sergebulaev/linkedin-skills)** by Sergey Bulaev (MIT). Fonts: Outfit and Geist Mono (SIL Open Font License). See [NOTICE.md](NOTICE.md).
 
 **Updating your copy:** [docs/UPDATING.md](docs/UPDATING.md) · **What changed:** [CHANGELOG.md](CHANGELOG.md)
 

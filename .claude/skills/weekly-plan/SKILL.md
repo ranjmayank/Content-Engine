@@ -46,7 +46,7 @@ No fuel? Search the web for this week's news in each pillar, read the primary so
 
 - **Deep posts** — the strongest 3/3 items with depth: working title (the search question), the proof from the author's work, the assets it spawns (LinkedIn ×2, carousel, Reel, newsletter section, Medium).
 - **Decode posts** — one per remaining slot: news → what it means, 400–700 words. At least one a week from the site's own data. Each also becomes that day's Reel.
-- **LinkedIn** — rotate through the pillars (one pillar per day), plus one POV/question post and one "From my data" post with a real number from the site. Weight toward last week's winning pillar but don't drop a pillar two weeks running. For every post: the hook (<15 words, never starting with "I" or the brand) and its anchors; mark missing work moments `[YOUR LINE]`.
+- **LinkedIn** — rotate through the pillars (one pillar per day), plus one POV/question post and one "From my data" post with a real number from the site. Weight toward last week's winning pillar but don't drop a pillar two weeks running. For every post: the two-line hook (claim → twist, scored with `linkedin-posts`' hook score), its goal (comments / saves / reposts / likes — spread across the week), its keyword if `linkedin.cta_style` is comment_keyword, and its anchors; mark missing work moments `[YOUR LINE]`. Pillar mixes and guardrails: `references/pillars-framework.md`; a worked example: `references/example-plan-week.md`.
 - **Instagram** — per day: news Reel (from the decode post), carousel or quote card, a light post — up to `cadence.instagram_per_day`.
 
 ## Step 3b — Put the week where it gets done (ask before writing anywhere)

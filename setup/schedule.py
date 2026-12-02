@@ -7,7 +7,8 @@ to UTC and rewrites the `- cron:` line tagged `# engine:<job>` in each workflow.
   cadence.times.analytics  "07:45"      daily Search Console + GA4 pull
   cadence.times.scan       "08:00"      daily news scan
   cadence.times.topic_list "10:15"      daily topic list (Claude API workflow, or your Claude scheduled task)
-  cadence.times.email      "11:00"      daily topic email (leave time after the topic-list task)
+  cadence.times.email      "11:00"      daily topic email — backup run; it also sends the moment the list is pushed
+  cadence.times.drafts     "11:45"      daily drafting run (a Claude scheduled task, not a workflow — set it in Claude)
   cadence.times.seo_audit  "Mon 07:00"  weekly SEO audit
 
 Usage: python3 setup/schedule.py            (rewrites the cron lines; --dry-run to only print)

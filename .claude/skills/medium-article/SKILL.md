@@ -17,7 +17,7 @@ You write the author's Medium article for the current topic. The the site post i
 | Shape | Question-led H2s, direct answers, FAQ | A narrative with an argument: setup → tension → insight → what it means |
 | Sources | Primary sources for the core story | The core story **plus** wider context: 4–8 external sources, earlier events, contrasting views |
 | Voice | Clear, structured, skimmable | Personal, opinionated, story-driven — still proof-led |
-| Links back | — | 1–2 contextual links to the the site post (and related posts) |
+| Links back | — | 1–2 contextual links to the site post (and related posts) |
 
 **Not a copy.** Don't paste or lightly reword the site post. Write a different piece on the same topic: a different opening, a wider lens, a clear point of view. That avoids competing with the site post in search and gives Medium readers a reason to read both.
 
@@ -26,6 +26,24 @@ You write the author's Medium article for the current topic. The the site post i
 ## How the author works
 
 - Topic approved first; one topic at a time; built from current news (last few days). No designs unless asked.
+
+## What performs on Medium (check the author's own stats first)
+
+If the author shares their Medium stats (Stats → per story: presentations, views, reads), read them first and note what won. Re-check every couple of months — a small audience gives hints, not laws. Until then use these defaults, learned from a real creator's Medium stats (Nov 2026):
+
+| Story type | Result | What it shows |
+|---|---|---|
+| Copy-paste asset + bold claim ("The Only AI SEO Prompt Library You'll Need"), free, in a publication | most-read (492 views, 173 reads), 14 min long | A usable asset wins; depth is fine |
+| First-person "How I Automated X Across 50+ Y" + result | 326 views, 138 reads | "How I" + number + result |
+| Useful list in a publication | 315 views, 109 reads | Lists work inside publications |
+| Framework/analysis pieces, jargon titles, member-only, self-published, 3 in 4 days | 2–3 views, 0 reads | Jargon + paywall + no publication = no reach |
+
+What this means for every Medium article:
+1. **Lead with something the reader can use** — prompts, a template, a checklist, a test they can run, or a "How I did X" with a real result. Research and frameworks are the proof behind it, not the headline.
+2. **Titles people would search for or click:** a number or "How I" + a tangible thing (prompts, template, checklist, test, fixes) + a visible payoff. Never framework vocabulary in the title.
+3. **Aim for traffic from outside Medium** — winners got ~2.4× more views than Medium presentations because they rank and get linked. Phrase the title and SEO title the way people search.
+4. **Open with the author's own experiment or work moment**, then the surprising finding, then why it happens, then what to do.
+5. **Long is fine (up to ~14 min) if it delivers usable material.** Short and abstract is not.
 
 ## The anchor rule
 
@@ -44,7 +62,7 @@ At least 2 of 3: a dated, linked source fact · an anonymized moment from their 
 
 ## Step 2 — Shape (share a 5-line plan before writing if the topic is new)
 
-- **Title:** specific and curious, under ~70 characters. A claim or a question, never clickbait. (a specific claim plus the consequence the reader hasn't noticed)
+- **Title:** specific and curious, under ~70 characters. A claim or a question, never clickbait. Follow the title formula above: number or "How I" + tangible thing + payoff, no framework jargon (e.g. "I Asked ChatGPT, Perplexity and Claude the Same Question. None of Them Searched for It.").
 - **Subtitle:** one line that promises the payoff.
 - **The argument in one sentence:** what the reader should believe at the end.
 - **Story beats:** opening scene → what happened → why it matters more than it looks → the pattern / bigger picture → what to do or watch.
@@ -59,7 +77,7 @@ At least 2 of 3: a dated, linked source fact · an anonymized moment from their 
 - **Show the evidence inline:** link sources on the claim they support; name who said it and when.
 - **Use one pull-quote** (Medium's quote style) for the line most worth highlighting.
 - **Context for non-experts:** define terms in a phrase the first time.
-- **Link back naturally:** 1–2 mentions of the the site post where a reader would want more depth ("I've put the full breakdown, with every number sourced, here").
+- **Link back naturally:** 1–2 mentions of the site post where a reader would want more depth ("I've put the full breakdown, with every number sourced, here").
 - **End with a takeaway, not a summary:** what changes, what to watch, one question for the reader to answer in the responses.
 - **Sign-off:** one line on who they are and where to follow (newsletter, LinkedIn, the brand handle).
 
@@ -68,8 +86,10 @@ At least 2 of 3: a dated, linked source fact · an anonymized moment from their 
 ## Step 4 — Publishing details
 
 - **Tags:** 5, most specific first (niche-specific first, broad last).
-- **Featured image:** describe one to make (brand style or a relevant image they have rights to). No stock photos of robots.
-- **Publications:** suggest 1–2 Medium publications that fit the topic for submission (check they're active and accept submissions before suggesting).
+- **Featured image:** describe one to make (brand style or a relevant image they have rights to). No stock photos of robots. No eyebrow/kicker label above the headline and no footer stamp (handle/site line) on blog or Medium images.
+- **Publications:** submit to the author's best-performing publication first (`medium.publications` in `engine.config.json`, if set); otherwise suggest 1–2 that fit the topic (check they're active and accept submissions). Avoid self-publishing a new series with no publication.
+- **Free vs member-only:** keep series openers and utility posts (prompt packs, templates, how-tos) free; put member-only only on later, deeper parts.
+- **Cadence:** one strong Medium post a week beats several in a burst. Publish 2–3 days after the site post.
 - **Timing:** publish after the site post is live, so the link back works.
 
 ## Self-check before handing over
@@ -83,7 +103,10 @@ At least 2 of 3: a dated, linked source fact · an anonymized moment from their 
 | Clear point of view, stated and defended | |
 | 1–2 natural links to the site | |
 | Ends with a takeaway + a question for responses | |
-| No banned phrases; no confidential employer details (everything in `author.confidential` respected) | |
+| Leads with something usable (prompts, template, checklist, test or a "How I" result), not a framework explainer | |
+| Title follows the formula (number or "How I" + tangible thing + payoff), no framework jargon | |
+| Publishing plan set: publication, free vs member-only, not bunched with other posts | |
+| No banned phrases; `author.confidential` respected — if the author's own product is named, the article discloses their role | |
 
 ## Output format
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Turn the latest Search Console + GA4 pull into decisions for your site.
+Turn the latest Search Console + GA4 + Bing + Clarity pull into decisions for your site.
 
 Reads the newest analytics/data/YYYY-MM-DD/ folder (written by fetch.py) and writes:
   analytics/reports/YYYY-MM-DD.md   the readable report
@@ -18,6 +18,9 @@ What it looks for (each list is ranked, with the reason in plain words):
   7. Cannibalisation     queries where two of your pages split the impressions
   8. AI referrals        visits from ChatGPT, Perplexity, Gemini, Copilot, Claude — by source and landing page
   9. Channel mix         sessions by channel, and which landing pages bring key events
+ 10. Bing                top Bing queries and Bing-only demand (Bing's index also feeds Copilot and ChatGPT search)
+ 11. Clarity UX          pages where visitors rage-click, dead-click, bounce back fast or don't scroll —
+                         the pages to fix before sending them more traffic
 
 Usage:
   python3 analytics/analyze.py                 # newest data folder
@@ -135,6 +138,70 @@ def ga4_totals(rows):
         if ai_source(r["sessionSource"]):
             t["ai"] += s
     return t
+
+
+CLARITY_HISTORY = os.path.join(HERE, "clarity", "history.csv")
+UX_FLAGS = {  # Clarity metric -> (threshold %, plain-words problem)
+    "RageClickCount": (5, "rage clicks (repeated clicks in frustration)"),
+    "DeadClickCount": (10, "dead clicks (clicks on things that do nothing)"),
+    "QuickbackClick": (20, "quick-backs (left within seconds)"),
+    "ExcessiveScroll": (10, "excessive scrolling (hunting for something)"),
+    "ScriptErrorCount": (5, "JavaScript errors"),
+}
+
+
+def analyze_clarity(window):
+    rows = read(CLARITY_HISTORY)
+    if not rows:
+        return None
+    a, b = (window or ["0000", "9999"])
+    rows = [r for r in rows if a <= r["date"] <= b] or rows
+    days = sorted({r["date"] for r in rows})
+    def val(r):
+        return num(r["number"])
+    # sessions per (dimension value)
+    sess = defaultdict(float)
+    for r in rows:
+        if r["metric"] == "Traffic" and r["field"].lower() == "totalsessioncount":
+            sess[(r["dimension"], r["value"])] += val(r)
+    total = sess.get(("Total", "all"), 0.0)
+    bots = sum(val(r) for r in rows if r["dimension"] == "Total" and r["field"].lower() == "totalbotsessioncount")
+    # per-URL problems: session-weighted % of sessions with the behaviour
+    pct = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))   # url -> metric -> [weighted sum, weight]
+    scroll, active = defaultdict(list), defaultdict(list)
+    day_sess = defaultdict(float)
+    for r in rows:
+        if r["dimension"] == "URL" and r["metric"] == "Traffic" and r["field"].lower() == "totalsessioncount":
+            day_sess[(r["date"], r["value"])] = val(r)
+    for r in rows:
+        if r["dimension"] != "URL":
+            continue
+        w = day_sess.get((r["date"], r["value"]), 1.0)
+        if r["metric"] in UX_FLAGS and r["field"].lower() == "sessionswithmetricpercentage":
+            pct[r["value"]][r["metric"]][0] += val(r) * w
+            pct[r["value"]][r["metric"]][1] += w
+        elif r["metric"] == "ScrollDepth" and "scroll" in r["field"].lower():
+            scroll[r["value"]].append(val(r))
+        elif r["metric"] == "EngagementTime" and r["field"].lower() == "activetime":
+            active[r["value"]].append(val(r))
+    pages = []
+    for (dim, url), n in sess.items():
+        if dim != "URL":
+            continue
+        rates = {m: round(ws / wt, 1) for m, (ws, wt) in pct[url].items() if wt}
+        sd = round(sum(scroll[url]) / len(scroll[url]), 1) if scroll[url] else None
+        at = round(sum(active[url]) / len(active[url])) if active[url] else None
+        problems = [f"{UX_FLAGS[m][1]} in {v}% of sessions" for m, v in rates.items() if v >= UX_FLAGS[m][0]]
+        if sd is not None and sd < 40:
+            problems.append(f"average scroll depth only {sd}%")
+        pages.append({"page": path_of(url), "sessions": int(n), "rates": rates, "scroll_depth": sd,
+                      "active_seconds": at, "problems": problems})
+    pages.sort(key=lambda x: -x["sessions"])
+    ux_fixes = [p for p in pages if p["problems"] and p["sessions"] >= 5]
+    channels = [{"channel": v, "sessions": int(n)} for (dim, v), n in sorted(sess.items(), key=lambda x: -x[1]) if dim == "Channel"]
+    return {"days": len(days), "first_day": days[0], "last_day": days[-1], "sessions": int(total), "bot_sessions": int(bots),
+            "pages": pages[:15], "ux_fixes": ux_fixes[:10], "channels": channels}
+
 
 
 def analyze(d):
@@ -268,6 +335,11 @@ def analyze(d):
                         for p, v in sorted(page_ai.items(), key=lambda x: -sum(x[1].values()))][:15]}
         o["channels"] = [{"channel": k, "sessions": int(v)} for k, v in sorted(chan.items(), key=lambda x: -x[1])]
         o["key_event_pages"] = [{"page": p, "key_events": int(v)} for p, v in sorted(page_ke.items(), key=lambda x: -x[1]) if v][:10]
+
+    # 11. Clarity
+    cl = analyze_clarity(o.get("window"))
+    if cl:
+        o["clarity"] = cl
     return o
 
 
@@ -364,7 +436,21 @@ def report(o):
         table("10b. Bing-only demand", "Queries Bing shows you for that Google doesn't (yet). Often early signal for new topics.",
               o["bing"]["bing_only"], [("Query", lambda r: r["query"]), ("Impr.", lambda r: r["impressions"]),
                                        ("Pos.", lambda r: r["position"]), ("Pillar", lambda r: r["pillar"])])
-    L += ["---", "_Built by analytics/analyze.py from Search Console, GA4 and Bing Webmaster Tools. CTR benchmarks are rough industry averages, "
+    if "clarity" in o:
+        c = o["clarity"]
+        L += ["## 11. Clarity — what visitors do on the page", "",
+              f"{c['days']} day(s) of Clarity data ({c['first_day']} → {c['last_day']}; Clarity's export keeps only 1–3 days, so this builds up daily): "
+              f"**{fmt_n(c['sessions'])} sessions**, {fmt_n(c['bot_sessions'])} bot sessions filtered.", ""]
+        table("11a. UX fixes", "Pages with 5+ sessions showing a problem. Watch 2–3 recordings of each in Clarity before changing anything.",
+              c["ux_fixes"], [("Page", lambda r: r["page"]), ("Sessions", lambda r: r["sessions"]), ("Problem", lambda r: "; ".join(r["problems"]))],
+              empty="No page crosses a problem threshold yet.")
+        table("11b. Pages by sessions", "Scroll depth and active time per page.", c["pages"][:10],
+              [("Page", lambda r: r["page"]), ("Sessions", lambda r: r["sessions"]),
+               ("Scroll", lambda r: f"{r['scroll_depth']}%" if r["scroll_depth"] is not None else "—"),
+               ("Active time", lambda r: f"{r['active_seconds']}s" if r["active_seconds"] is not None else "—")])
+        table("11c. Channels (Clarity)", "Clarity's own channel split — a cross-check on GA4.", c["channels"],
+              [("Channel", lambda r: r["channel"]), ("Sessions", lambda r: r["sessions"])])
+    L += ["---", "_Built by analytics/analyze.py from Search Console, GA4, Bing Webmaster Tools and Microsoft Clarity. CTR benchmarks are rough industry averages, "
           "used only to spot outliers. Thresholds are at the top of the script._"]
     return "\n".join(L)
 
@@ -412,7 +498,8 @@ def main():
     json.dump(o, open(os.path.join(HERE, "opportunities.json"), "w"), indent=1)
     print(f"Report → analytics/reports/{o['date']}.md · "
           f"{len(o['striking_distance'])} striking-distance, {len(o['ctr_fixes'])} CTR fixes, "
-          f"{len(o['refresh'])} refresh, {len(o['new_post_ideas']['gaps'])} gaps, {len(o['question_queries'])} questions")
+          f"{len(o['refresh'])} refresh, {len(o['new_post_ideas']['gaps'])} gaps, {len(o['question_queries'])} questions"
+          + (f", Clarity {o['clarity']['days']}d / {len(o['clarity']['ux_fixes'])} UX fixes" if 'clarity' in o else ""))
     if args.tracker and update_tracker(o):
         print("Tracker: added this week's row")
     return 0

@@ -18,7 +18,7 @@ List every source the post cites (link + fact) and every work moment or artifact
 ## The assets, in publishing order
 
 ### 1. LinkedIn post A — the framework (publish day)
-Core framework as a standalone post. Hook under 15 words (never starting with "I" or the brand name) · rehook (2–3 lines before "see more") · short paragraphs, numbered steps · one takeaway · an engagement question · 3–5 hashtags · **blog link in the first comment, never the body.**
+Core framework as a standalone post, written with the `linkedin-posts` skill (the author's proven style): two-line hook (claim → twist) · rehook = the author's before-state · body with their own proof in numbers · lesson · CTA in `linkedin.cta_style` (default "💬 Comment KEYWORD and I'll send you…" — the blog goes by DM; otherwise link in the first comment, never the body) · 3–6 hashtags. Run `linkedin-humanizer --mode audit` on it.
 
 ### 2. Newsletter section (if `channels.newsletter`)
 150–250 words in the author's personal letter voice ("This week I broke down…"): why they wrote it, the one idea worth stealing, one link. Not the intro pasted.
@@ -26,7 +26,8 @@ Core framework as a standalone post. Hook under 15 words (never starting with "I
 ### 3. LinkedIn post B — a different angle (2 days later)
 One of: the contrarian take · the proof/example · "what most people get wrong" · the stat that surprised them. Lead with the most specific anchor. Must not summarise post A.
 
-### 4. Carousel — 8 slides (1080×1350; also a LinkedIn PDF)
+### 4. Carousel (1080×1350; also the LinkedIn PDF)
+For LinkedIn use the `linkedin-posts` carousel rules (10–14 slides, one beat each, story or playbook look, last slide repeats the keyword CTA). For an Instagram-only carousel, 8 slides:
 1 Hook (6–10 words) · 2 The problem (one stat or scenario) · 3 Why it's worse than you think · 4 The shift · 5 The framework (3–4 steps, verbs first) · 6 Proof or example · 7 This week (one action) · 8 CTA ("Full playbook → [brand.site_name]" + handle). Max 20 words a slide; source footer on any slide with a number. Then the Instagram caption with 5 hashtags.
 
 ### 5. Reel script — 40 seconds, faceless (if Instagram or Shorts)
@@ -47,4 +48,5 @@ Carousel and quote card in Canva from the brand kit (if `integrations.canva`) or
 One document, assets in the order above, each ready to copy, ending with suggested publishing dates for the week (based on `cadence`).
 
 ## Rules
+- Run `content-feedback` on each asset before handing over; fix every Must fix.
 - Respect `author.confidential`. No `voice.banned_phrases`. Don't invent stats — flag unsourced numbers instead of repeating them.

@@ -14,6 +14,7 @@
       "medium": ""
     }
   },
+  "repo": "your-github-name/your-engine-repo",
   "author": {
     "name": "Alex Doe",
     "role_line": "runs growth marketing for a B2B software company",
@@ -78,8 +79,12 @@
       "scan": "08:00",
       "topic_list": "10:15",
       "email": "11:00",
-      "seo_audit": "Mon 07:00"
-    }
+      "seo_audit": "Mon 07:00",
+      "drafts": "11:45"
+    },
+    "deep_days": [
+      "Tue"
+    ]
   },
   "voice": {
     "description": "Practical, clear and direct, proof-led; a practitioner explaining to a smart peer",
@@ -130,6 +135,36 @@
       "#revenue"
     ]
   },
+  "linkedin": {
+    "default_format": "carousel",
+    "cta_style": "comment_keyword",
+    "signature_hashtag": "",
+    "posts_per_week": 3,
+    "carousel_looks": [
+      "story",
+      "playbook"
+    ],
+    "skip": [
+      "instagram_caption",
+      "polls",
+      "question_only",
+      "link_posts"
+    ]
+  },
+  "medium": {
+    "publications": [],
+    "default": "free"
+  },
+  "drafts": {
+    "formats": [
+      "blog",
+      "linkedin",
+      "medium",
+      "reel"
+    ],
+    "notion_data_source": "",
+    "skip_days": 14
+  },
   "seo_audit": {
     "max_pages": 200,
     "delay": 0.5,
@@ -148,9 +183,13 @@
     "notion": false,
     "openseo": false,
     "wordpress": false,
+    "seo_plugin": "",
     "postzen": false,
     "canva": false,
-    "google_drive": false
+    "google_drive": false,
+    "google_drive_folder": "",
+    "beehiiv": false,
+    "vercel": false
   },
   "ai_visibility": {
     "prompts": [

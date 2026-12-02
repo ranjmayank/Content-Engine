@@ -143,6 +143,14 @@ Bing's search results also power Microsoft Copilot and ChatGPT search.
 2. **Settings** (⚙️ top right) → **API access** → **API key** → **Generate** → copy it.
 3. In GitHub: secret `BING_API_KEY` = the key · variable `BING_SITE_URL` = your site as Bing lists it, e.g. `https://example.com/`.
 
+### B2. Microsoft Clarity (3 minutes, optional)
+
+Shows what visitors do on your pages — rage clicks, dead clicks, quick exits, how far they scroll.
+
+1. **clarity.microsoft.com** → your project (add the Clarity tag to your site first if you haven't).
+2. **Settings** → **Data export** → **Generate new API token** → copy it.
+3. In GitHub: secret `CLARITY_API_TOKEN` = the token.
+
 ### C. The daily email (5 minutes)
 
 Every morning you'll get the day's ranked topics. With Gmail:
@@ -159,7 +167,9 @@ Every morning you'll get the day's ranked topics. With Gmail:
 | Secret | `SMTP_PASS` | the 16-letter app password (no spaces) |
 | Variable | `MAIL_TO` | where to send it — your email (several: separate with commas) |
 
-4. Test: **Actions** → **Daily topic email** → **Run workflow**. Check your inbox (and spam folder).
+4. Test: **Actions** → **Daily topic email** → **Run workflow** (tick *force* if one already went out today). Check your inbox (and spam folder).
+
+The same settings send the **"drafts done"** email once you turn on daily drafts (Part 3, step D).
 
 Not on Gmail? Any email provider's SMTP settings work — search "<your provider> SMTP settings".
 
@@ -191,7 +201,10 @@ Clone your repo and open the folder in Claude Code. The skills load automaticall
 | "Write a blog post on topic 2" | Outline first, then a full SEO + AI-search optimised post |
 | "Turn this post into LinkedIn posts and a carousel" | The full distribution set |
 | "Make a reel from this post" | A script and production sheet (or a finished video) |
-| "Review this draft before I publish" | Honest feedback with fixes |
+| "Review this draft before I publish" | Brutally honest feedback: scorecard, Google Search Central check, ranked fixes, a rewritten weakest section, one verdict |
+| "Write today's drafts" | The daily drafting run, live |
+| "Help me reply to these comments" / "Draft a comment on this post" | LinkedIn engagement drafts (copy-paste, never auto-posted) |
+| "Interview me for my story bank" | 20–40 minutes of questions that fill the stories and numbers your posts draw on |
 | "Audit my site" / "How is my site doing?" | The audit and your data turned into 3–5 actions |
 | "Are we cited in ChatGPT answers?" | An AI-visibility check |
 
@@ -199,7 +212,15 @@ Clone your repo and open the folder in Claude Code. The skills load automaticall
 
 Pick one:
 - **Claude API key** (simplest, a few cents a day): console.anthropic.com → **API keys** → create → in GitHub add the secret `ANTHROPIC_API_KEY`. The **Daily topic list (Claude API)** job then builds the list every morning before the email goes out.
-- **A Claude scheduled task:** in Claude, create a daily scheduled task with the prompt from `.claude/skills/topic-list/SKILL.md`.
+- **A Claude scheduled task:** in Claude, create a daily scheduled task with the prompt from `.claude/skills/topic-list/SKILL.md`. Its push sends the email straight away.
+
+### D. Daily drafts, written for you (optional)
+
+Every day Claude picks one topic from the list and writes the drafts: a blog or decode post, a LinkedIn post or carousel, a Medium article and a Reel script — each reviewed with the feedback skill, fixed and re-scored. You get an email when they're ready. Nothing is published.
+
+1. (Optional) Review in Notion: connect **Notion** in Claude (**Settings → Connectors**), then ask Claude *"create my Daily Content Drafts database in Notion"* (or run `setup/create_notion_db.py --drafts`). Put its link in `engine.config.json` → `drafts.notion_data_source` and set `integrations.notion` to `true`.
+2. In Claude, create a daily **scheduled task** at your drafts time (default 11:45, after the topic list) with the prompt at the bottom of `.claude/skills/daily-drafts/SKILL.md`. It needs push access to your repo.
+3. The first run commits files to `content/` and `content/drafts/<date>.json` — that push sends the **Daily drafts email**.
 
 ---
 
