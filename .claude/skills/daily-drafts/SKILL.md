@@ -43,7 +43,7 @@ Load and follow each skill with the Skill tool. Each format covers a **different
 
 | Draft | Skill | Deep day | Decode day | File |
 |---|---|---|---|---|
-| Blog | `blog-post` | topic card + fan-out map + outline + full 2,000–3,000-word draft + FAQ + schema + pre-publish audit + featured-image brief | topic card + 400–700-word decode post with TL;DR and one takeaway | `content/blog/` (Deep) or `content/decode/` |
+| Blog | `blog-post` | topic card + outline in the `.claude/references/outline-template.md` shape (checked with `scripts/outline_lint.py`) + full 2,000–3,000-word draft + FAQ + schema + pre-publish audit + featured-image brief | topic card + 400–700-word decode post with TL;DR and one takeaway | `content/blog/` (Deep) or `content/decode/` |
 | LinkedIn | `linkedin-posts` (read `.claude/references/linkedin-bundle.md`, `voice-profile.md`, `story-bank.md` first), then `linkedin-humanizer --mode audit` and apply its fixes | carousel (full slide copy) + caption | one post (carousel or text per `linkedin.default_format`) | `content/linkedin/` |
 | Medium | `medium-article` — a distinct read, several external sources, linking to the site post's planned slug; publishes 2–3 days after the site post | ✓ | ✓ | `content/medium/` |
 | Reel | `reel`, **script stage only**: chosen angle, Hook → Lock-in → Body → Rehook → CTA with beats labelled, word count and length, the "Comment KEYWORD" CTA with the DM to send, plus the caption. No voice, storyboard or video | ✓ | ✓ | `content/instagram/` |
@@ -53,6 +53,8 @@ Only real stories from `story-bank.md` — never quote it beyond what the post n
 ## 5. Review and revise
 
 Run `content-feedback` on **each** draft. Fix everything it lists as Must fix, then re-score. Keep the before → after score (out of 10) and a 3–5 line list of what changed.
+
+**With the multi-agent pipeline** (`pipeline.use_in_daily_drafts` is true): instead of the single review above, put the blog draft through `.claude/skills/blog-pipeline/SKILL.md` in **daily** mode (independent lint, SEO/AEO, voice and fact reviewers, an editor, max 2 rounds), then the LinkedIn, Medium and Reel drafts through **cascade** mode against the blog's verified facts. Use the run's `final.md` and `-v2` files as the drafts you save in step 6; take the scores from the voice review (before → after) and add the run's open check IDs and `needs_input` questions to `needs_attention`. Add the run folder path as the first `needs_attention` line, so the email links it. It costs more usage per day, so it's off by default.
 
 ## 6. Save for review
 

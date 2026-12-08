@@ -145,4 +145,82 @@ ok "every skill has front matter; referenced files exist"
 
 echo "8. schedules"
 python3 setup/schedule.py --dry-run | grep -q "cron" && ok "cron conversion"
+echo "9. multi-agent pipeline"
+python3 scripts/seo_lint.py tests/fixture-drafts/good-decode.md >/dev/null && ok "lint passes a clean draft"
+cat > "$WORK/lint-cfg.json" <<'JSON'
+{"brand": {"site": "https://example.com", "handles": {"linkedin": "https://www.linkedin.com/in/your-name/"}},
+ "voice": {"banned_phrases": ["delve"]}, "pipeline": {"confidential_terms": ["Acme Corp"]}}
+JSON
+(python3 scripts/seo_lint.py tests/fixture-drafts/bad-decode.md --config "$WORK/lint-cfg.json" --out "$WORK/lint.json" >/dev/null && exit 1) || true
+python3 - "$WORK/lint.json" <<'PY'
+import json, sys
+r = json.load(open(sys.argv[1])); failed = {c["id"] for c in r["checks"] if c["status"] == "fail"}
+want = {"L15", "L17", "L19", "L25", "L28", "L29", "L30", "L31"}
+assert want <= failed, f"lint missed: {want - failed}"
+assert r["verdict"] == "revise" and r["counts"]["blocker"] >= 4
+PY
+ok "lint catches leaked prompt text, placeholders, confidential names, private links, heading skips, cut-off sentences"
+python3 scripts/seo_lint.py tests/fixture-drafts/good-decode.md --live --json | python3 -c "import json,sys; r=json.load(sys.stdin); ids={c['id'] for c in r['checks']}; assert r['mode']=='live' and 'L01' not in ids and 'L28' in ids" \
+  && ok "lint --live skips draft-only checks"
+python3 - <<'PY'
+import glob, os, re
+agents = {os.path.basename(f)[:-3] for f in glob.glob(".claude/agents/*.md")}
+assert len(agents) >= 10, agents
+for f in glob.glob(".claude/agents/*.md"):
+    head = open(f).read().split("---")[1]
+    assert re.search(r"^name: " + re.escape(os.path.basename(f)[:-3]) + r"$", head, re.M), f"{f}: name must match file name"
+    assert re.search(r"^description: ", head, re.M), f"{f}: no description"
+for f in glob.glob(".claude/commands/*.md"):
+    assert "blog-pipeline/SKILL.md" in open(f).read(), f"{f}: should point at the blog-pipeline skill"
+skill = open(".claude/skills/blog-pipeline/SKILL.md").read()
+for a in agents:
+    assert f"`{a}`" in skill or a in skill, f"blog-pipeline skill never runs {a}"
+bad = []
+for f in glob.glob(".claude/agents/*.md") + glob.glob(".claude/commands/*.md") + [".claude/skills/blog-pipeline/SKILL.md", "docs/multi-agent-pipeline.md"]:
+    for m in re.findall(r"`((?:\.claude|quality|scripts|tools)/[^`<>*\s]+?\.(?:md|py|json))`", open(f).read()):
+        if not os.path.exists(m):
+            bad.append(f"{f}: {m}")
+assert not bad, "missing files:\n" + "\n".join(bad)
+PY
+ok "10 agents wired to the pipeline skill and commands; every referenced file exists"
+
+echo "10. outlines"
+python3 scripts/outline_lint.py tests/fixture-outlines/good-outline.md >/dev/null && ok "outline lint passes a complete outline"
+(python3 scripts/outline_lint.py tests/fixture-outlines/bad-outline.md --out "$WORK/olint.json" >/dev/null && exit 1) || true
+python3 - "$WORK/olint.json" <<'PY2'
+import json, sys
+r = json.load(open(sys.argv[1])); failed = {c["id"] for c in r["checks"] if c["status"] == "fail"}
+want = {"O04", "O06", "O08", "O12", "O16", "O19"}
+assert want <= failed, f"outline lint missed: {want - failed}"
+o18 = next(c for c in r["checks"] if c["id"] == "O18")
+assert "38%" in o18["detail"], o18
+PY2
+ok "outline lint catches missing sections, opening answers, dangling fan-out rows, unsourced numbers, private links"
+for f in .claude/agents/seo-aeo-auditor.md .claude/agents/voice-reviewer.md .claude/agents/fact-checker.md .claude/agents/blog-editor.md; do
+  grep -q "## Outline mode" "$f" || { echo "no outline mode: $f"; exit 1; }; done
+grep -q "Mode: outline / outline-review" .claude/skills/blog-pipeline/SKILL.md && grep -q "outline-template.md" .claude/skills/blog-post/SKILL.md \
+  && ok "reviewers, pipeline and blog-post skill know the outline template"
+
+echo "11. instagram skills and tools"
+for s in instagram-posts instagram-reels instagram-stories instagram-humanizer instagram-comment-drafter instagram-reply-handler \
+         instagram-dm instagram-viral-research instagram-analytics instagram-profile-optimizer instagram-repurpose; do
+  test -f ".claude/skills/$s/SKILL.md" || { echo "missing skill $s"; exit 1; }
+  grep -q "instagram-bundle.md" ".claude/skills/$s/SKILL.md" || { echo "$s doesn't read the bundle"; exit 1; }; done
+! grep -rqE "~/\.claude/instagram|/ig-[a-z]+\b" .claude/skills/instagram-*/SKILL.md || { echo "leftover original paths"; exit 1; }
+ok "11 instagram skills, all reading instagram-bundle.md"
+printf 'I lost $18,000 because of one missing contract.\nHey guys, today I wanted to talk about content strategy\n' > "$WORK/hooks.txt"
+python3 .claude/skills/instagram-reels/hookscore.py "$WORK/hooks.txt" --json | python3 -c "import json,sys; r=json.load(sys.stdin); r=r if isinstance(r,list) else r.get('hooks', r.get('results', [])); s=sorted(r, key=lambda x: -x['score']); assert s[0]['score'] > s[-1]['score'] and 'contract' in s[0]['hook']" \
+  && ok "hook scorer ranks a concrete hook above a greeting"
+printf 'I lost $18,000 because of one missing contract.\nSection 4. Payment on delivery, not on approval.\nThat one change is worth $18,000 to me.\n' > "$WORK/script.txt"
+python3 .claude/skills/instagram-reels/beats.py "$WORK/script.txt" --target 30 --wpm 165 | grep -q "BEAT SHEET" && ok "beat timer" || { echo "beats failed"; exit 1; }
+printf 'We raised prices 40%% last March and lost one client. Here is the email.\n\nComment PRICING and I will send it.\n\n#pricing #saas\n' > "$WORK/cap.txt"
+(python3 .claude/skills/instagram-posts/caption.py "$WORK/cap.txt" > "$WORK/cap.out" || true); grep -q "WHAT THE FEED SHOWS" "$WORK/cap.out" && ok "caption linter shows the feed cut" || { echo "caption failed"; exit 1; }
+printf "In today's fast-paced world we delve into robust ideas \xe2\x80\x94 stop scrolling.\n" > "$WORK/slop.txt"
+python3 .claude/skills/instagram-humanizer/humanize.py "$WORK/slop.txt" -o "$WORK/clean.txt" >/dev/null 2>&1
+(python3 .claude/skills/instagram-humanizer/detect.py "$WORK/clean.txt" > "$WORK/det.out" || true)
+! grep -qiE "delve|robust|—|stop scrolling" "$WORK/clean.txt" && grep -q "HUMAN SCORE" "$WORK/det.out" \
+  && ok "humanizer strips slop and em dashes; detector scores" || { echo "humanizer failed"; exit 1; }
+printf 'account\tfollowers\tmedian\tviews\thook\n@a\t48000\t11000\t412000\tnobody tells you your first 30 reels are supposed to flop\n' > "$WORK/cap.tsv"
+python3 .claude/skills/instagram-viral-research/swipe.py "$WORK/cap.tsv" --out "$WORK/swipe.md" >/dev/null 2>&1; grep -q "Nobody Tells You" "$WORK/swipe.md" && ok "swipe file names formulas from instagram-reels/hooks.json" || { echo "swipe failed"; exit 1; }
+
 echo "All tests passed."

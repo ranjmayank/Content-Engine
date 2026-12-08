@@ -65,3 +65,18 @@ Paste 2–4 of your real lines or short posts.
 - Fonts:
 - Visual tool: (Canva brand kit / other)
 - Carousel looks you use (e.g. "story": dark gradient, short first-person lines · "playbook": light, highlighted title, name badge):
+
+## 8. Instagram (on camera and in captions)
+
+Read by every `instagram-*` skill. Scripts have to be said out loud, so a line you'd never say is a retake, not a draft. Faster: send Claude three of your own Reels or captions and say "fill my Instagram voice from these".
+
+- Handle: (from `brand.handles.instagram`)
+- On camera I am: (fast and loud / dry / calm / funny / deadpan)
+- Face on camera: (always / sometimes / faceless) · Voiceover or to-camera:
+- Pace (words per minute, if timed; most people 150–200): → also `instagram.wpm`
+- Words I actually say:
+- Words I'd never say out loud:
+- Swearing: (yes / mild / no) · Emoji in captions: (never / one, rarely / freely)
+- Three of my Reels or captions that sound most like me: (paste)
+- My positions (3–5 things I believe that some of my audience doesn't):
+- My keyword CTA, what it sends them, where my link goes:

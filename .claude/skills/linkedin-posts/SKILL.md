@@ -143,7 +143,7 @@ Name the past post (from `voice-profile.md`) each hook is modelled on, or "defau
 
 ## Instagram caption (only when asked, or when `channels.instagram` and the request says so)
 
-First line is the hook (~125 characters before "more"); 2–3 short plain-word paragraphs; "Full breakdown — link in bio" (or the same Comment-KEYWORD CTA); 3–5 hashtags, specific first, rotated. Facebook can mirror Instagram automatically.
+Use `instagram-posts` (Part 2 — Caption) and lint it with `python3 .claude/skills/instagram-posts/caption.py`: first line is the hook (~125 characters before "more"), one ask ("Full breakdown — link in bio" or the same Comment-KEYWORD CTA), up to 5 hashtags. Facebook can mirror Instagram automatically.
 
 ## Repurpose mode — turning something else into a LinkedIn post
 

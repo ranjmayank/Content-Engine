@@ -235,12 +235,14 @@ Read `engine.config.json` at the start of any content task: it holds the brand, 
 - Audience: {n['audience']}{(' — mostly in ' + n['region']) if n.get('region') else ''}. Write in {n.get('language') or 'English'}.
 - Propose the topic first and wait for approval before writing; one topic at a time, covered across formats. (The scheduled `daily-drafts` run has standing approval: it decides, records "Decisions made", and never publishes.)
 - Review every draft with `content-feedback` before handing it over; fix every Must fix.
+- Instagram: the `instagram-*` skills (posts, reels, stories, humanizer, comments, replies, DMs, research, analytics, profile); `.claude/references/instagram-bundle.md` holds the shared rules. Draft-only, never automated engagement.
 - LinkedIn: `linkedin-posts` writes; `.claude/references/linkedin-bundle.md` holds the shared rules; `voice-profile.md` and `story-bank.md` hold the author's voice, proven posts and real numbers.
 - Build from current, dated sources: the newest digest in `scanner/sources/digests/`, and check `analytics/opportunities.json` / `analytics/reports/latest.md` before proposing topics — the site's own Search Console, GA4, Bing and Clarity data come first.
 - Check `seo-audit/reports/latest.md` before publishing advice: fix critical site issues before writing more content.
 - Never invent numbers. Every figure needs a dated source; site numbers need their date window.
 - Write as {a['name']}: {cfg['voice']['description']}. Never use: {', '.join(cfg['voice']['banned_phrases'])}.{conf}
-- Skills live in `.claude/skills/`; docs in `docs/`. Don't publish, schedule or send anything without an explicit go-ahead.
+- Multi-agent blog pipeline: `/blog-pipeline` (or ask "write a post on X with the agents") runs brief → writer → parallel reviewers (lint script, SEO/AEO, voice, facts) → editor → gate, max 2 rounds; rules in `quality/blog-checklist.md`, lessons from your edits in `.claude/references/lessons.md` (they override defaults). Agents live in `.claude/agents/`; guide: `docs/multi-agent-pipeline.md`.
+- Skills live in `.claude/skills/`; agents in `.claude/agents/`; docs in `docs/`. Don't publish, schedule or send anything without an explicit go-ahead.
 """
 
 

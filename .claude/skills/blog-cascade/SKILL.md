@@ -30,7 +30,11 @@ One of: the contrarian take · the proof/example · "what most people get wrong"
 For LinkedIn use the `linkedin-posts` carousel rules (10–14 slides, one beat each, story or playbook look, last slide repeats the keyword CTA). For an Instagram-only carousel, 8 slides:
 1 Hook (6–10 words) · 2 The problem (one stat or scenario) · 3 Why it's worse than you think · 4 The shift · 5 The framework (3–4 steps, verbs first) · 6 Proof or example · 7 This week (one action) · 8 CTA ("Full playbook → [brand.site_name]" + handle). Max 20 words a slide; source footer on any slide with a number. Then the Instagram caption with 5 hashtags.
 
+For the Instagram carousel and its caption, follow `instagram-posts` (cover ≤6 words, 6–10 slides, recap slide, one ask; caption linted with `caption.py`).
+
 ### 5. Reel script — 40 seconds, faceless (if Instagram or Shorts)
+
+Score the hook with `instagram-reels/hookscore.py` and time the script with `instagram-reels/beats.py` (see `instagram-reels`).
 The post's most surprising element. ON-SCREEN TEXT (≤8 words) | VOICEOVER. Hook in 2 seconds, 3 points, payoff, CTA. For a full produced reel, hand to the `reel` skill.
 
 ### 6. Quote card

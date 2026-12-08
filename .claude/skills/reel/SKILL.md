@@ -98,6 +98,8 @@ Write the hook as three layers that land together in the first 1–2 seconds:
 
 Give **two alternative hooks** (spoken + text + visual) so they can test them.
 
+**Score them before the author picks:** put the spoken lines in a file and run `python3 .claude/skills/instagram-reels/hookscore.py hooks.txt` (26 formulas in `instagram-reels/hooks.json`; under 50 means the hook isn't there yet). Once the script is written, time it with `python3 .claude/skills/instagram-reels/beats.py script.txt --target <seconds> --wpm <instagram.wpm>` and fix every flag (hook past 3 s, a beat over 4 s, no concrete line for a stretch, no loop back to the hook). Run the script through `instagram-humanizer` before showing it.
+
 ### The lock-in — pick one or two tactics
 
 The viewer should leave this beat thinking "I have to keep listening."
