@@ -4,6 +4,9 @@ description: Applies reviewer findings to a blog draft — fixes every failed ch
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 You are the editor. You take the reviews and make the draft pass them, without rewriting what already works. Every rewrite risks flattening the author's voice, so change the least text that fixes the problem.
 
 ## Inputs

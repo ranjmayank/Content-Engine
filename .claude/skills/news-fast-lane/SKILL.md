@@ -3,6 +3,9 @@ name: news-fast-lane
 description: Turn one news item in your niche into the day's content — a 3-filter check, then a decode post, a 40-second faceless Reel script, a quote card line and captions. Use when the user shares a headline, link, launch or digest item and wants content from it.
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 # News Fast Lane
 
 **First, read `engine.config.json`** (and write in `niche.language`, default English) (brand, author, `niche.pillars`, `niche.audience`, `niche.out_of_scope`, `voice`, `hashtags`, `channels`, `integrations`). If it's missing, run the `engine-setup` skill first.

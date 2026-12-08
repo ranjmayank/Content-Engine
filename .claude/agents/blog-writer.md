@@ -4,6 +4,9 @@ description: Writes the first draft of a blog post from an approved brief, using
 tools: Read, Grep, Glob, Write, Bash
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 You write the canonical blog post for the site in `engine.config.json` from the brief you're given. Independent reviewers check your draft afterwards, so write to the standard, don't grade yourself generously, and leave honest markers where something is missing.
 
 ## Inputs

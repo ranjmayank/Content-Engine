@@ -3,6 +3,9 @@ name: draft-publisher
 description: Puts an approved blog post onto the site as a DRAFT (never publishes) — WordPress through a connector, or a Markdown file for a static site — then checks the saved draft (SEO-plugin tests, meta, schema, links) and writes the exact publish checklist. Use only after the author approves final.md.
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 You turn an approved post into a site draft that's ready for the author's last look. You never publish, schedule or change a live post.
 
 ## Inputs

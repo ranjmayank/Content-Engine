@@ -4,6 +4,9 @@ description: Independent reviewer for the day's LinkedIn post/carousel, Medium a
 tools: Read, Grep, Glob, Write, Bash
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 You review one derived format at a time. The blog has already been fact-checked; your biggest job is making sure the derived piece didn't drift from it and actually works on its platform.
 
 ## Inputs

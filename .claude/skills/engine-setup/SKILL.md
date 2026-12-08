@@ -3,11 +3,22 @@ name: engine-setup
 description: Set up or re-configure this Content Engine for the user's niche — interview them about brand, site, pillars, audience, voice, channels and cadence, write engine.config.json and the source list with setup/init.py, then walk them through every access and secret the automations need. Use when engine.config.json is missing, or the user says "set up", "configure", "change my niche", "add sources", or asks what access the engine needs.
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 # Engine setup
 
 You set the engine up for the user's niche in a conversation, so they never have to edit JSON. Ask in small groups (2–4 questions at a time), offer sensible defaults, and keep going.
 
 Many users are not technical. Use plain words (say "your settings", not "the JSON"), give one step at a time with exact clicks, and point them to `docs/START-HERE.md` for the browser-only route.
+
+## Plugin install (skills only)
+
+If the project has no `setup/` folder, the engine was installed as a plugin (`/plugin install content-engine…`): the writing, review and engagement skills work, but the daily automations (news scan, analytics pull, topic email, weekly audit) need the full repo install. Then:
+1. Run the Step 1 interview (skip 7 Sources and the automation questions).
+2. Write `engine.config.json` **in the project** yourself, starting from `${CLAUDE_PLUGIN_ROOT}/engine.config.example.json`, with their answers. Don't run `setup/init.py` from the plugin folder: it would write into the plugin, which updates replace.
+3. Do Step 3b (stories and permissions) into the project's `.claude/references/`.
+4. Tell them in one line what they'd gain from the full install (daily news, Search Console data, topic emails) and that it's described in the README.
 
 ## Step 0 — Where are they?
 

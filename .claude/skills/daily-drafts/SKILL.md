@@ -3,6 +3,9 @@ name: daily-drafts
 description: The daily drafting run — pick ONE topic from today's topic list and write the day's drafts with the engine's skills (blog or decode post, LinkedIn post or carousel, Medium article, Reel script), review each with content-feedback, fix and re-score, save them to Notion (if connected) and the repo, then push the day's manifest, which emails the "drafts done" note. Nothing is published. Use when the daily scheduled drafting task runs, or the user asks to "draft today's content", "write today's drafts" or "run the daily drafts".
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 # Daily drafts
 
 **First, read `engine.config.json`** (write in `niche.language`): `brand`, `author` (incl. `author.confidential`), `niche`, `channels`, `cadence` (incl. `cadence.timezone`, `deep_days`), `integrations`, `drafts` (optional block below). Then `CLAUDE.md`, `content/drafts/README.md` (manifest format and file names) and today's `content/topic-lists/<today>.json`.

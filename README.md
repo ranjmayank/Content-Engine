@@ -44,6 +44,38 @@ It runs on free GitHub Actions and Claude skills. Pick a niche preset (or define
 
 **Niche presets:** AI in marketing & SEO · AI for business & AI security · B2B SaaS · E-commerce & DTC · Personal finance · Health & fitness · Travel · Local business · Developer tools · or start blank. The first two ship with 58–77 tested sources; the others ship 8–13 well-known starter sites whose feeds are found on the first run — add the sites you read the same way.
 
+## Install
+
+**Paste this into Claude** (Claude Code, or claude.ai with GitHub):
+
+```
+https://github.com/ranjmayank/content-engine
+
+Install this for me and set it up for my site.
+```
+
+Claude asks whether you want the **skills only** (write and review right away) or the **full engine** (plus the daily news scan, your search data, morning topic emails and a weekly SEO audit), then does it — see [INSTALL.md](INSTALL.md).
+
+**Or as a plugin** (skills, review agents and commands, in Claude Code):
+
+```
+/plugin install content-engine --marketplace ranjmayank/content-engine
+```
+
+Older Claude Code: `/plugin marketplace add ranjmayank/content-engine`, then `/plugin install content-engine@content-engine`. In a plugin install, commands are prefixed: `/content-engine:engine`, `/content-engine:blog-pipeline`…
+
+**Or copy it into your project yourself:**
+
+```bash
+git clone --depth 1 https://github.com/ranjmayank/content-engine /tmp/content-engine
+cp -r /tmp/content-engine/{.claude,quality,scripts,templates} .
+cp /tmp/content-engine/engine.config.example.json .
+```
+
+Then type `/engine` (or say "set up the engine for my niche"). The skills read `engine.config.json` from your project; your stories, voice and lessons stay in your project's `.claude/references/`.
+
+**Skills only vs full engine:** the plugin and the copy give you every skill, agent and command. The daily automations — news scanner, Search Console/GA4/Bing/Clarity pull, topic email, weekly SEO audit — run on GitHub Actions, so they need the full engine as your own repo (below).
+
 ## Get started — in your browser, no coding
 
 **➡️ Follow [docs/START-HERE.md](docs/START-HERE.md)** — a click-by-click guide for non-technical users. The short version:

@@ -3,6 +3,9 @@ name: seo-audit
 description: Audit the site for SEO and AI-search problems and turn the findings into a short, prioritised fix plan — using the free built-in crawler (seo-audit/audit.py) and, when connected, OpenSEO for backlinks, rankings, Lighthouse and AI visibility. Use when the user asks for an SEO audit, site audit, technical SEO check, "why isn't my site ranking", "can ChatGPT find my site", or types /audit.
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 # SEO & AI-search audit
 
 **First, read `engine.config.json`** (and write in `niche.language`, default English) (`brand.site`, `seo_audit`, `integrations.openseo`).

@@ -3,6 +3,9 @@ name: search-analytics
 description: Read the site's Google Search Console and GA4 data and turn it into decisions — what to write next, which pages to refresh, which titles to rewrite, which queries are one update from page 1, and whether AI assistants are sending traffic. Use when the user asks about traffic, rankings, Search Console, GA4, analytics, "how is the site doing", "what should I update", or types /analytics.
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 # Search & analytics review
 
 **First, read `engine.config.json`** (and write in `niche.language`, default English) (site, pillars, `integrations`).

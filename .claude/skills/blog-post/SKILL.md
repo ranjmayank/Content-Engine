@@ -3,6 +3,9 @@ name: blog-post
 description: Write AEO + SEO blog posts for the site in engine.config.json — topic card, outline, full draft, pre-publish audit and publish checklist — as Deep posts or short Decode posts, built from dated sources, the author's own work and the site's Search Console + GA4 data. Use when the user asks for a blog, blog outline, decode post, or to optimize or refresh a post.
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 # Blog post — AEO + SEO
 
 **First, read `engine.config.json`** and write in `niche.language` (default English). Everything below that says *the site*, *the author*, *the pillars*, *the audience*, *the voice* or *the CTA* means the values there (`brand`, `author`, `niche.pillars`, `niche.audience`, `voice`, `cta`). If the file is missing, stop and run the `engine-setup` skill first.

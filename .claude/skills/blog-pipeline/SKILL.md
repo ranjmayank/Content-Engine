@@ -1,7 +1,11 @@
 ---
 name: blog-pipeline
 description: Run the multi-agent blog pipeline — research brief and outline (checked by the agents before writing) → writer → independent reviewers (lint script, SEO/AEO, voice, facts) in parallel → editor → gate, max 2 rounds — plus its companions — review LinkedIn/Medium/Reel drafts against the blog's verified facts, learn rules from the author's edits, audit live posts, and put an approved post on the site as a draft. Use when the user says "run the pipeline", "write and review a post on X", "review this draft with the agents", "check today's LinkedIn/Medium/Reel", "learn from my edits", "audit my live posts" or "put it on the site as a draft", "outline X with the agents", "review this outline", or types /blog-pipeline, /blog-outline, /cascade-review, /blog-learn, /post-audit or /publish-draft.
+argument-hint: 'new "<topic>" [deep|decode] | review <draft.md> | daily <draft.md> | outline "<topic>" | outline-review <file>'
 ---
+
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
 
 # Blog pipeline (multi-agent)
 
@@ -34,7 +38,7 @@ No mode given and only a topic → **new**. Only a file path → **review** (or 
 
 ## How to run an agent
 
-- **Claude Code** (the Agent / Task tool is available): launch the agent by name (`subagent_type` = the file name, e.g. `seo-aeo-auditor`), passing the run folder, round and file names. Launch the reviewers **in parallel** — one message, several Agent calls.
+- **Claude Code** (the Agent / Task tool is available): launch the agent by name (`subagent_type` = the file name, e.g. `seo-aeo-auditor`; in a plugin install it's prefixed: `content-engine:seo-aeo-auditor`), passing the run folder, round and file names. Launch the reviewers **in parallel** — one message, several Agent calls.
 - **claude.ai, or no Agent tool:** play each role yourself, **one at a time**: read `.claude/agents/<name>.md`, follow it exactly, write its output file, then move on. Keep roles apart: when you act as a reviewer, read only what that agent file allows (never the writer's notes), and judge the draft as if someone else wrote it.
 - Pass each agent only what its file lists as inputs. Don't pass your own opinion of the draft.
 
@@ -81,7 +85,7 @@ Expect `00-brief.md` and `00-outline.md` (the outline the author approves, in `.
 Expect `01-draft-v1.md` and `01-writer-notes.md`.
 
 ### 4. Review round 1
-1. `python3 scripts/seo_lint.py <run>/01-draft-v1.md --out <run>/reviews/r1-lint.json`
+1. `python3 scripts/seo_lint.py <run>/01-draft-v1.md --out <run>/reviews/r1-lint.json` (plugin install: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/seo_lint.py" …`, run from the project so it finds your settings)
 2. Then, in parallel, the reviewers for this tier from `pipeline.reviewers` (default **Deep:** `seo-aeo-auditor`, `voice-reviewer`, `fact-checker` · **Decode:** `fact-checker` only, plus a quick `content-feedback` pass by you) — run folder, round = 1, draft file name. Checks owned by a reviewer that didn't run are reported as "not run (tier)" in `summary.md`, never as passes.
 
 ### 5. Gate

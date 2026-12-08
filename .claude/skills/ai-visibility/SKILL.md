@@ -3,6 +3,9 @@ name: ai-visibility
 description: Check whether AI assistants and AI search (ChatGPT, Perplexity, Gemini, Google AI Overviews, Copilot, Claude) mention or cite the site for the questions that matter in its niche, log the results over time, and say what to change. Use when the user asks "does ChatGPT mention us", "AI visibility", "are we cited in AI answers", "GEO/AEO check", or wants a monthly AI-visibility report.
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 # AI visibility check
 
 **First, read `engine.config.json`** (and write in `niche.language`, default English): brand, site, pillars, `ai_visibility` (prompts and competitors, if set), `integrations`.

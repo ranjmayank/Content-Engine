@@ -3,6 +3,9 @@ name: linkedin-posts
 description: Write LinkedIn posts and carousels for the author in engine.config.json, in the author's own proven style — goal-first hook formula, two-line hook, rehook, body with real proof, comment-keyword or question CTA, full 10–14-slide carousel copy — or repurpose a tweet, video, newsletter or other post into a native LinkedIn post. Instagram caption only when asked. Use when the user asks for a LinkedIn post, LinkedIn caption, carousel, a LinkedIn series, or repurposing for LinkedIn.
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 # LinkedIn Posts & Carousels — the author's proven style
 
 **First, read `engine.config.json`** (write in `niche.language`, default English): `brand`, `author` (incl. `author.confidential`), `niche.pillars`, `niche.out_of_scope`, `niche.audience`, `voice`, `hashtags`, `cadence.timezone`, `linkedin` (optional block below). Wherever this skill says *the author*, *the site* or *the pillars*, use those values. If the file is missing, run `engine-setup` first.

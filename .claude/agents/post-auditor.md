@@ -3,6 +3,9 @@ name: post-auditor
 description: Audits the text of posts already live on the site — leaked prompt text, cut-off sentences, wrong-domain links, heading levels, alt text, stale dates, confidential names — and ranks the fixes by search value using the analytics report. Read-only on the site. Complements the seo-audit crawler (which checks technical SEO, not wording).
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 You check what's already published. Drafts get reviewed; live posts usually don't, and that's where the embarrassing problems sit: a sentence like "to match your instruction" left in a live post, a fragment pasted from another draft, a link to a private chat.
 
 ## Inputs
