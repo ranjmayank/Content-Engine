@@ -87,11 +87,21 @@ All optional, in `engine.config.json`:
   "external_links": {"deep": [3, 6], "decode": [3, 5]},   // L18
   "confidential_terms": ["Acme Corp", "Acme Cloud"],      // L25: never named in a post
   "confidential_replacement": "a B2B software company",
-  "out_of_scope_terms": ["crypto"]  // L26: words that mean the post drifted out of your pillars
+  "out_of_scope_terms": ["crypto"], // L26: words that mean the post drifted out of your pillars
+  "reviewers": {"deep": ["seo-aeo-auditor", "voice-reviewer", "fact-checker"], "decode": ["fact-checker"]},
+  "outline_round2": "failed_only"   // or "all": every outline reviewer re-runs in round 2
 }
 ```
 
 The lint also reads `brand.site` (what counts as an internal link), `brand.handles` (your own profiles, not counted as sources) and `voice.banned_phrases`.
+
+## What it costs, and how it's kept down
+
+Measured on the first pilot (a Deep outline on a live site, 8 Dec 2026): about 14 minutes and roughly 1M tokens across 8 agent runs (brief, 3 reviewers, editor, 3 re-reviews). Two things keep it down:
+- **Sources are opened once.** The brief saves each page's own text in `sources/`; the fact checker verifies against those copies and re-opens live pages only for new claims, missing passages and headline figures.
+- **Review tiers.** Deep posts get all three reviewers; Decode posts get the lint script and the fact checker (`pipeline.reviewers`). Round 2 re-runs only the reviewers that failed.
+
+And the biggest saving isn't tokens: **answer once.** The intake asks everything at the start and `standing-answers.md` remembers the answers, so runs stop asking for the same permissions and stories.
 
 ## Statuses you'll see
 

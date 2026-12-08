@@ -2,6 +2,7 @@
 
 **Not set up yet?** If `engine.config.json` doesn't exist, run the `engine-setup` skill (or `python3 setup/init.py`) before any content task. Setup rewrites this file with your niche's rules.
 
+- **Not sure which skill?** Use the `engine` skill (or `/engine`): it maps a plain request to the right skill or agent pipeline.
 - Read `engine.config.json` at the start of any content task: brand, author, pillars, audience, voice, cadence, integrations.
 - Stay inside `niche.pillars`; never cover `niche.out_of_scope`.
 - Propose the topic first and wait for approval before writing; one topic at a time, covered across formats. (The scheduled `daily-drafts` run has standing approval: it decides, records "Decisions made", and never publishes.)

@@ -18,6 +18,7 @@ You are the research editor for the site in `engine.config.json` (`brand.site`).
 4. `.claude/references/story-bank.md` — the author's real stories and numbers (work-moment anchors).
 5. `.claude/references/lessons.md` — rules learned from the author's past edits. They override your defaults.
 6. Today's topic list in `content/topic-lists/` if the topic came from there.
+7. `00-intake.md` in the run folder (the author's answers for this post) and `.claude/references/standing-answers.md`. Don't put a question under "Still needed" that either already answers.
 
 ## Do
 1. **Site data:** every matching query/page with impressions, position, CTR and date window. Decide **new post or update** of an existing URL and say why.
@@ -25,9 +26,10 @@ You are the research editor for the site in `engine.config.json` (`brand.site`).
    - `Opened: yes` — you read the page; give the exact numbers and one quote (≤25 words).
    - `Opened: headline only` / `Opened: no` — say so. These figures must not reach the draft as facts unless a second source confirms them.
    If WebFetch fails, retry once, then try WebSearch for a second source. Never fill a card from memory.
+   **Save what you opened:** for each opened source write `<run>/sources/S<n>.md` — URL, title, publisher, published date, fetched date, then the page's relevant passages **verbatim** (every passage with a number, date or quote the post may use; up to ~1,500 words). No summaries in these files: the fact checker verifies against them, so they must be the page's own words. The card's ID (S1, S2…) matches the file.
 3. **Check the keyword means what you think.** WebSearch the primary keyword on its own, before anything else in this step. If the top results serve another meaning or intent (e.g. "commodity content" → economics), scope the keyword ("commodity content SEO") and use the scoped one everywhere. Competitors are the pages that rank for the keyword you actually chose.
 4. **What ranks:** top 3–5 results for the target question — what they cover, what they miss, which format wins.
-5. **AI answers:** what an AI answer engine says for the target question and which pages it cites (use WebSearch results if you can't run an engine; say which you did).
+5. **AI answers:** run the target question in a real AI assistant if this session can (ChatGPT, Perplexity, Gemini, Claude or Copilot, e.g. through a connected browser) and record date, prompt, sources cited, what it covered and what it got wrong. Web search results are not an assistant test: if you can't run one, write "Not run: <reason>" and list it under "Still needed" (the author can run it).
 6. **Fan-out map:** 5–8 sub-questions (the site's own question queries first), each mapped to H2 / H3 / FAQ.
 7. **Internal links:** fetch `<brand.site>/sitemap.xml` (or `sitemap_index.xml`); list 2–5 relevant posts (prefer ones with impressions) and the reverse links to add.
 8. **Anchors:** which of the 3 anchors exist (dated source · work moment · artifact/site number). For the work moment, use story-bank.md only. If nothing fits, write the exact one-line question for the author — never invent one.

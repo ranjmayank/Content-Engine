@@ -22,7 +22,7 @@ It runs on free GitHub Actions and Claude skills. Pick a niche preset (or define
    Multi-agent review (optional): brief → writer → lint + SEO/AEO + voice + fact
       reviewers in parallel → editor → gate, max 2 rounds ──► final.md
                                                              ▼
-   37 Claude skills + 10 agents: writing · review · LinkedIn · Instagram · planning · analytics
+   38 Claude skills + 10 agents: writing · review · LinkedIn · Instagram · planning · analytics
                                                              ▼
                      Your site first ──► LinkedIn · Instagram · Medium · newsletter
 ```
@@ -37,7 +37,7 @@ It runs on free GitHub Actions and Claude skills. Pick a niche preset (or define
 | **Daily topic list** | 8–12 news topics + 2–4 "from your data" topics with facts, sources, angle and fan-out queries; rendered as markdown, an email (sent the moment it's ready, once a day) and a web page | A Claude scheduled task **or** a Claude API key; SMTP for email |
 | **Daily drafts** | Picks one topic a day and writes the blog/decode post, LinkedIn carousel + caption, Medium article and Reel script with the skills; reviews each with `content-feedback`, fixes and re-scores; saves to Notion and the repo; emails you a "drafts done" note with scores and links. Never publishes | A Claude scheduled task; Notion optional; SMTP for the email |
 | **Multi-agent pipeline** | `/blog-outline "<topic>"` writes an outline in a fixed template (post details, audit, competitors and AI answers, fan-out map with Search Console evidence, every H2 with its opening answer, links, images, source cards) and has it checked by an outline lint and the agents before you approve it. `/blog-pipeline new "<topic>"` — a research agent briefs, a writer drafts, then a lint script and three independent reviewers (SEO/AEO, voice, facts — every source opened) check it in parallel; an editor fixes only what failed; a gate stops after 2 rounds. Companions check the LinkedIn/Medium/Reel drafts against the blog's verified facts, put the approved post on your site as a draft, learn rules from your edits and audit live posts. Works in Claude Code (parallel subagents) and claude.ai (plain request). [Guide](docs/multi-agent-pipeline.md) | Claude; WordPress connector optional |
-| **37 Claude skills** | **Writing:** blog posts (AEO + SEO), decode posts, LinkedIn posts & carousels in your proven style, X threads, Reels/Shorts (script → video with Remotion), Medium articles, the newsletter, the blog cascade · **Review:** brutally honest pre-publish feedback (Google Search Central, E-E-A-T, AEO, scorecard, rewrite, verdict) · **LinkedIn engagement:** comment drafter, reply handler, thread monitor, engager analytics, story-bank interviewer, humanizer/audit, hook extractor, profile optimizer, employee advocacy · **Instagram:** posts and carousels (caption linter), Reel scripts (26 hook formulas, hook scorer, beat timer), Stories, humanizer with a 5-check detector, comment drafter, reply handler, DMs, viral research (swipe file), analytics, profile optimizer (100-point rubric), repurpose · **Ops:** daily drafts, weekly planning, topic list, search analytics, SEO audit, AI-visibility tracking, setup interview | Claude (claude.ai or Claude Code) |
+| **38 Claude skills** | **Writing:** blog posts (AEO + SEO), decode posts, LinkedIn posts & carousels in your proven style, X threads, Reels/Shorts (script → video with Remotion), Medium articles, the newsletter, the blog cascade · **Review:** brutally honest pre-publish feedback (Google Search Central, E-E-A-T, AEO, scorecard, rewrite, verdict) · **LinkedIn engagement:** comment drafter, reply handler, thread monitor, engager analytics, story-bank interviewer, humanizer/audit, hook extractor, profile optimizer, employee advocacy · **Instagram:** posts and carousels (caption linter), Reel scripts (26 hook formulas, hook scorer, beat timer), Stories, humanizer with a 5-check detector, comment drafter, reply handler, DMs, viral research (swipe file), analytics, profile optimizer (100-point rubric), repurpose · **Ops:** daily drafts, weekly planning, topic list, search analytics, SEO audit, AI-visibility tracking, setup interview | Claude (claude.ai or Claude Code) |
 | **Publishing** | WordPress drafts through a connector, or Markdown + front matter for Next.js, Astro, Hugo, Jekyll and Eleventy (`tools/export_post.py`) | Optional |
 | **Brand kit generator** | Avatar, wordmarks, OG image, LinkedIn/Facebook covers and a quote card from your colours | Pillow |
 | **Integrations** | Email (any SMTP) · Notion (Fuel Database + Daily Content Drafts) · OpenSEO (backlinks, rankings, AI visibility) · WordPress drafts + Rank Math/Yoast checks · Canva · PostZen or another scheduler · beehiiv · Google Drive · Vercel · Medium — see [docs/integrations.md](docs/integrations.md) | Your own accounts |
@@ -58,6 +58,8 @@ That's Part 1 — it runs every day from then on. [Part 2](docs/START-HERE.md#pa
 **Prefer the terminal?** `python3 setup/quick.py` (6 questions) or `python3 setup/init.py` (every option) — see [docs/SETUP.md](docs/SETUP.md).
 
 ## Using it with Claude
+
+**Just type `/engine` (or say what you want).** One front door: "write a post about X", "check this draft", "what should I post today?", "how is my site doing?" — it picks the right skill or agent pipeline. Bare `/engine` shows a menu. The list below is for when you want a specific skill.
 
 Open the repo in **Claude Code**, or add it to a **claude.ai project** (or a Claude session with GitHub). Claude reads `CLAUDE.md` and the skills in `.claude/skills/`, which all read `engine.config.json`. Try:
 
@@ -85,7 +87,7 @@ In claude.ai you can also upload a skill folder under **Customize → Skills**, 
 | `analytics/` | `fetch.py` (Search Console, GA4, Bing, Clarity), `analyze.py` (report + opportunities.json), `reports/`, `clarity/history.csv` |
 | `seo-audit/` | `audit.py` (crawler), `issues.py` (every check, why it matters, how to fix), `reports/` |
 | `tools/` | Topic-list builder (Claude API), renderer, topic and drafts email senders (`mailer.py`); static-site export |
-| `.claude/skills/` | The 37 Claude skills (11 of them Instagram, with 6 offline tools: hook scorer, beat timer, caption linter, humanizer, detector, swipe-file builder) |
+| `.claude/skills/` | The 38 Claude skills (11 of them Instagram, with 6 offline tools: hook scorer, beat timer, caption linter, humanizer, detector, swipe-file builder) |
 | `.claude/agents/`, `.claude/commands/` | The 10 pipeline agents and their slash commands (`/blog-pipeline`, `/cascade-review`, `/publish-draft`, `/blog-learn`, `/post-audit`) |
 | `quality/`, `scripts/seo_lint.py`, `scripts/outline_lint.py` | The pipeline's checklists (blog, outline, formats: every rule, owner, severity) and the mechanical draft and outline lints |
 | `.claude/references/` | Shared LinkedIn rules, hook formulas, reach references, your `voice-profile.md` and `story-bank.md` templates, `lessons.md` (rules learned from your edits) and `golden-posts/` |

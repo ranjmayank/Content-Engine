@@ -35,6 +35,7 @@ FIELDS = [  # (key, label) in the order of the template; matched by prefix, case
 ]
 REQUIRED = [  # (name, any of these words in a heading)
     ("Post details", ["post details"]),
+    ("Site data", ["site data", "your data", "search console data"]),
     ("Competitors, AI answers and the gap", ["competitor", "the gap"]),
     ("Fan-out map", ["fan-out", "fan out", "fanout"]),
     ("The outline", ["the outline", "outline ("]),
@@ -322,10 +323,29 @@ def main():
     ai_table = any(hdr and hdr[0].lower().startswith(("assistant", "engine", "ai engine", "tool")) for _, _, ls in blocks for hdr, _ in tables(ls))
     date_re = r"(20\d\d|\d{1,2}\s+[A-Z][a-z]{2}|[A-Z][a-z]{2,8}\s+\d{1,2})"
     dated = any(re.search(date_re, b[1]) or any(re.search(date_re, l) for l in b[2][:6] if not l.lstrip().startswith("|")) for b in ai)
+    ai_text = " ".join(clean(l) for b in ai for l in b[2]).lower()
+    not_run = "not run" in ai_text
+    proxy = [r[0] for _, _, ls in blocks for hdr, rows in tables(ls)
+             if hdr and hdr[0].lower().startswith(("assistant", "engine", "ai engine", "tool"))
+             for r in rows if re.search(r"web ?search|google search|serp|proxy", r[0], flags=re.I)]
     if deep:
-        add("O17", "AI answers checked, with the date", (ai_table or bool(ai)) and dated, "major",
-            f"table: {'yes' if ai_table else 'no'}; dated: {'yes' if dated else 'no'}",
-            "Run the question in at least one AI engine and record what it said and when.")
+        ok17 = ((ai_table and dated) or not_run) and not (proxy and not not_run)
+        add("O17", "AI answers from a real assistant test, dated (or \"Not run: reason\")", ok17, "major",
+            f"table: {'yes' if ai_table else 'no'}; dated: {'yes' if dated else 'no'}"
+            + (f"; web search used as an assistant: {', '.join(proxy)}" if proxy else "") + ("; marked not run" if not_run else ""),
+            "Run the prompt in ChatGPT/Perplexity/Gemini/Claude/Copilot and record date, prompt and cited sources, "
+            "or write \"Not run: <reason>\". Web search results are not an assistant test.")
+
+    # ---- O21 source IDs and where each is used; O22 approval recorded
+    id_col = bool(sh) and sh[0].strip().lower() in ("id", "#")
+    used_col = bool(sh) and any(re.search(r"used in|section", h, flags=re.I) for h in sh)
+    cited = bool(re.search(r"\bS\d+\b", " ".join(l for _, head, ls in blocks if head.startswith("H2") for l in ls)))
+    add("O21", "Source cards have IDs and say where they're used; H2s cite them", id_col and used_col and cited, "minor",
+        f"ID column: {'yes' if id_col else 'no'}; used-in column: {'yes' if used_col else 'no'}; H2s cite S-IDs: {'yes' if cited else 'no'}",
+        "Add ID and Used in columns to the source cards, and list S-IDs under each H2.")
+    approval = re.search(r"approval\s*:\s*(pending|approved)", plain, flags=re.I)
+    add("O22", "Approval status recorded", bool(approval), "minor", approval.group(0) if approval else "not found",
+        "Add \"**Approval:** pending\" (or approved, with date and version) under Still needed.")
 
     # ---- O18 numbers not in a source card or site data
     src_text = " ".join(" ".join(r) for r in sc) + " " + " ".join(" ".join(r) for r in fo)

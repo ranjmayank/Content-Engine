@@ -31,7 +31,7 @@ Write `reviews/r<round>-voice.json` per `quality/review-format.md`, with `score`
 Return in ≤3 lines: overall score, verdict, failed blockers/majors by ID.
 
 ## Outline mode
-When the orchestrator says **outline mode**, you review the outline instead of a draft. No content-feedback scorecard (there's no prose yet): check OV01–OV07 from `quality/outline-checklist.md`.
+When the orchestrator says **outline mode**, you review the outline instead of a draft. Check OV01–OV08 from `quality/outline-checklist.md`. For OV08 score the *plan*, not prose: the content-feedback dimensions (engagement, SEO, AEO, E-E-A-T, clarity, originality, conversion) and an overall /10 for how good the post will be if written exactly as outlined; put it in `score`.
 - OV01/OV02: list each planned anchor and where it sits; check every work moment against `.claude/references/story-bank.md` and the author's published posts. Drafted wording must be marked "check the wording" and listed under "Still needed".
 - OV03: read the top results' angle (from the outline's competitor section) and say plainly if this outline is a reshuffle of them.
-- Write `reviews/o<round>-voice.json`, one entry per OV-check, `score` null.
+- Write `reviews/o<round>-voice.json`, one entry per OV-check, with `score` filled.

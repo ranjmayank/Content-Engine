@@ -171,7 +171,8 @@ for f in glob.glob(".claude/agents/*.md"):
     assert re.search(r"^name: " + re.escape(os.path.basename(f)[:-3]) + r"$", head, re.M), f"{f}: name must match file name"
     assert re.search(r"^description: ", head, re.M), f"{f}: no description"
 for f in glob.glob(".claude/commands/*.md"):
-    assert "blog-pipeline/SKILL.md" in open(f).read(), f"{f}: should point at the blog-pipeline skill"
+    t = open(f).read()
+    assert "blog-pipeline/SKILL.md" in t or "engine/SKILL.md" in t, f"{f}: should point at the blog-pipeline or engine skill"
 skill = open(".claude/skills/blog-pipeline/SKILL.md").read()
 for a in agents:
     assert f"`{a}`" in skill or a in skill, f"blog-pipeline skill never runs {a}"
@@ -200,6 +201,24 @@ for f in .claude/agents/seo-aeo-auditor.md .claude/agents/voice-reviewer.md .cla
   grep -q "## Outline mode" "$f" || { echo "no outline mode: $f"; exit 1; }; done
 grep -q "Mode: outline / outline-review" .claude/skills/blog-pipeline/SKILL.md && grep -q "outline-template.md" .claude/skills/blog-post/SKILL.md \
   && ok "reviewers, pipeline and blog-post skill know the outline template"
+
+echo "10b. ease of use"
+python3 - <<'PY2'
+import json, re
+eng = open(".claude/skills/engine/SKILL.md").read()
+import glob, os
+skills = {os.path.basename(os.path.dirname(f)) for f in glob.glob(".claude/skills/*/SKILL.md")} - {"engine"}
+routed = {s for s in skills if f"`{s}`" in eng}
+missing = sorted(skills - routed)
+assert not missing, f"engine router doesn't route: {missing}"
+pipe = open(".claude/skills/blog-pipeline/SKILL.md").read()
+assert "Intake — ask everything once" in pipe and "standing-answers.md" in pipe
+assert "sources/S<n>.md" in open(".claude/agents/blog-brief.md").read() and "saved copies first" in open(".claude/agents/fact-checker.md").read()
+c = json.load(open("engine.config.example.json"))["pipeline"]
+assert c["reviewers"]["decode"] == ["fact-checker"] and c["outline_round2"] == "failed_only"
+assert "Step 3b" in open(".claude/skills/engine-setup/SKILL.md").read()
+PY2
+ok "one front door routes every skill; intake, standing answers, source cache and review tiers wired"
 
 echo "11. instagram skills and tools"
 for s in instagram-posts instagram-reels instagram-stories instagram-humanizer instagram-comment-drafter instagram-reply-handler \

@@ -39,7 +39,7 @@ The top results define the term and stop. None show a test.
 
 | Assistant | What it covered | What it got wrong or missed |
 |---|---|---|
-| ChatGPT | Definition and examples | No data, no test |
+| Web search (stand-in) | Definition and examples | No data, no test |
 | Perplexity | Definition, two vendor pages | Cited only vendors |
 
 **What this means for the post**

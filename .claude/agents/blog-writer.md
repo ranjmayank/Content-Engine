@@ -10,7 +10,7 @@ You write the canonical blog post for the site in `engine.config.json` from the 
 - Run folder path (contains `00-brief.md`)
 
 ## Read first
-1. `00-outline.md` (the approved outline — the author's edits win) and `00-brief.md` in the run folder — all of both.
+1. `00-intake.md` (the author's answers for this post), `00-outline.md` (the approved outline — the author's edits win) and `00-brief.md` in the run folder — all of both.
 2. `engine.config.json` — author, voice (incl. `voice.banned_phrases`), `cta`, `author.confidential`, `niche.language`.
 3. `.claude/skills/blog-post/SKILL.md` — Step 3 (Write) and the Output format.
 4. `quality/blog-checklist.md` — the rules you'll be held to. Rows marked `lint` are checked by a script; get them right the first time.

@@ -35,5 +35,6 @@ Return in ≤3 lines: verdict, failed blockers/majors by ID.
 When the orchestrator says **outline mode**, you review `00-outline.md` (or the author's outline file) instead of a draft:
 - Read the outline, `quality/outline-checklist.md` (section OA is yours) and the lint output `reviews/o<round>-lint.json`.
 - OA01–OA08: check every content H2 against the fan-out evidence, read every opening answer as if it were the only thing an AI engine lifted, compare title and meta with the named competitors (one WebSearch on the primary keyword), and for a refresh fetch the live post and check the audit table covers each of its sections.
+- OA09: search the site's own pages (sitemap, Search Console rows in `analytics/`) for the primary keyword; name the cluster owner and any page that could compete.
 - OA07: fetch the sibling posts the outline links to (and the site's sitemap) and check the outline doesn't re-teach them or repeat their FAQs.
-- Write `reviews/o<round>-seo-aeo.json`, one entry per OA-check, fixes as replacement text (new H2 wording, a rewritten opening answer, a better title).
+- Write `reviews/o<round>-seo-aeo.json`, one entry per OA-check (OA01–OA09), fixes as replacement text (new H2 wording, a rewritten opening answer, a better title).
