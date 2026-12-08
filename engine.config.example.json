@@ -182,6 +182,12 @@
     "notion_data_source": "",
     "skip_days": 14
   },
+  "analytics": {
+    "_note": "Used only when the GitHub repository variables GSC_SITE_URL, GA4_PROPERTY_ID or BING_SITE_URL aren't set. Secrets (keys) never go here.",
+    "gsc_site_url": "",
+    "ga4_property_id": "",
+    "bing_site_url": ""
+  },
   "seo_audit": {
     "max_pages": 200,
     "delay": 0.5,
