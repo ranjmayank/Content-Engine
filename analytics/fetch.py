@@ -229,8 +229,13 @@ def main():
     daily = (end - dt.timedelta(days=89), end)
 
     s = session()
+    # repository variables win; engine.config.json → "analytics" fills any that aren't set
+    try:
+        acfg = json.load(open(os.path.join(os.path.dirname(HERE), "engine.config.json"))).get("analytics", {})
+    except Exception:
+        acfg = {}
     bing_key = os.environ.get("BING_API_KEY") or os.environ.get("BING_WEBMASTER_API_KEY")
-    bing_site = os.environ.get("BING_SITE_URL")
+    bing_site = os.environ.get("BING_SITE_URL") or acfg.get("bing_site_url")
     ctoken = os.environ.get("CLARITY_API_TOKEN")
     if s is None and not bing_key and not ctoken:
         print("No Google credentials (GOOGLE_SERVICE_ACCOUNT_JSON), BING_API_KEY or CLARITY_API_TOKEN. Skipping — see analytics/README.md.")
@@ -240,7 +245,9 @@ def main():
     meta = {"pulled": today.isoformat(), "current": [d.isoformat() for d in cur],
             "previous": [d.isoformat() for d in prev], "daily": [d.isoformat() for d in daily], "sources": []}
 
-    site, prop, failed = os.environ.get("GSC_SITE_URL"), os.environ.get("GA4_PROPERTY_ID"), []
+    site = os.environ.get("GSC_SITE_URL") or acfg.get("gsc_site_url")
+    prop = os.environ.get("GA4_PROPERTY_ID") or acfg.get("ga4_property_id")
+    failed = []
     if site and s is not None:
         try:
             pull_gsc(s, site, out, cur, prev, daily)

@@ -47,6 +47,6 @@ user's own writing pasted in.
 
 ## Related
 
-- The filled profile is read by `linkedin-carousel-captions`, `linkedin-comment-drafter`,
-  `linkedin-reply-handler`, and `linkedin-carousel-captions (repurpose mode)` before they draft.
+- The filled profile is read by `linkedin-posts`, `linkedin-comment-drafter`,
+  `linkedin-reply-handler`, and `linkedin-posts (repurpose mode)` before they draft.
 - Re-run this any time the user's voice or focus shifts to refresh the profile.
