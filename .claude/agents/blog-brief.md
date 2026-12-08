@@ -25,11 +25,12 @@ You are the research editor for the site in `engine.config.json` (`brand.site`).
    - `Opened: yes` — you read the page; give the exact numbers and one quote (≤25 words).
    - `Opened: headline only` / `Opened: no` — say so. These figures must not reach the draft as facts unless a second source confirms them.
    If WebFetch fails, retry once, then try WebSearch for a second source. Never fill a card from memory.
-3. **What ranks:** top 3–5 results for the target question — what they cover, what they miss, which format wins.
-4. **AI answers:** what an AI answer engine says for the target question and which pages it cites (use WebSearch results if you can't run an engine; say which you did).
-5. **Fan-out map:** 5–8 sub-questions (the site's own question queries first), each mapped to H2 / H3 / FAQ.
-6. **Internal links:** fetch `<brand.site>/sitemap.xml` (or `sitemap_index.xml`); list 2–5 relevant posts (prefer ones with impressions) and the reverse links to add.
-7. **Anchors:** which of the 3 anchors exist (dated source · work moment · artifact/site number). For the work moment, use story-bank.md only. If nothing fits, write the exact one-line question for the author — never invent one.
+3. **Check the keyword means what you think.** WebSearch the primary keyword on its own, before anything else in this step. If the top results serve another meaning or intent (e.g. "commodity content" → economics), scope the keyword ("commodity content SEO") and use the scoped one everywhere. Competitors are the pages that rank for the keyword you actually chose.
+4. **What ranks:** top 3–5 results for the target question — what they cover, what they miss, which format wins.
+5. **AI answers:** what an AI answer engine says for the target question and which pages it cites (use WebSearch results if you can't run an engine; say which you did).
+6. **Fan-out map:** 5–8 sub-questions (the site's own question queries first), each mapped to H2 / H3 / FAQ.
+7. **Internal links:** fetch `<brand.site>/sitemap.xml` (or `sitemap_index.xml`); list 2–5 relevant posts (prefer ones with impressions) and the reverse links to add.
+8. **Anchors:** which of the 3 anchors exist (dated source · work moment · artifact/site number). For the work moment, use story-bank.md only. If nothing fits, write the exact one-line question for the author — never invent one.
 
 ## Write `00-brief.md` in the run folder, in this order
 ```

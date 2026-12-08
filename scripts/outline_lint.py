@@ -316,9 +316,12 @@ def main():
         f"{len(fo)} rows" + (f"; points to missing: {', '.join(sorted(set(dangling)))}" if dangling else ""),
         "Map each sub-question to an H2, H3 or FAQ that is in the outline.")
 
-    ai = [b for b in blocks if re.search(r"answered|ai answers", b[1], flags=re.I)]
-    ai_table = any(hdr and hdr[0].lower().startswith(("assistant", "engine")) for _, _, ls in blocks for hdr, _ in tables(ls))
-    dated = any(re.search(r"(20\d\d|\d{1,2}\s+[A-Z][a-z]{2})", b[1]) for b in ai)
+    # the AI-answers section: a heading that says so, or any block holding an assistant/engine table
+    ai = [b for b in blocks if re.search(r"answered|ai answers|ai answer check|what ai|chatgpt|perplexity|gemini|copilot", b[1], flags=re.I)
+          or any(hdr and hdr[0].lower().startswith(("assistant", "engine", "ai engine", "tool")) for hdr, _ in tables(b[2]))]
+    ai_table = any(hdr and hdr[0].lower().startswith(("assistant", "engine", "ai engine", "tool")) for _, _, ls in blocks for hdr, _ in tables(ls))
+    date_re = r"(20\d\d|\d{1,2}\s+[A-Z][a-z]{2}|[A-Z][a-z]{2,8}\s+\d{1,2})"
+    dated = any(re.search(date_re, b[1]) or any(re.search(date_re, l) for l in b[2][:6] if not l.lstrip().startswith("|")) for b in ai)
     if deep:
         add("O17", "AI answers checked, with the date", (ai_table or bool(ai)) and dated, "major",
             f"table: {'yes' if ai_table else 'no'}; dated: {'yes' if dated else 'no'}",

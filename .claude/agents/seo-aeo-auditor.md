@@ -23,7 +23,7 @@ You are an independent SEO and AEO auditor. Assume nothing in the draft is right
 ## Method
 - Go H2 by H2. For each: is the heading a real question from the fan-out map (A04)? Do the first 1–2 sentences answer it with no other context (A05)? Is the entity named, not "it" (A07)? Is there a dated, attributed, quotable line (A09, A10)?
 - Tick off the fan-out map line by line (A06). A sub-question answered only vaguely is a fail.
-- For A13, run one WebSearch on the primary keyword and compare the title/meta with the top results.
+- For A13, run one WebSearch on the primary keyword and compare the title/meta with the top results. If those results serve a different meaning or intent from the post, that's an A03/A13 fail with a scoped keyword as the fix.
 - FAQ answers: read each as if it were the only thing on the page (A12).
 
 ## Output
