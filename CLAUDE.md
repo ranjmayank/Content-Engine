@@ -10,4 +10,5 @@
 - Build from current, dated sources (`scanner/sources/digests/`), and check `analytics/opportunities.json` and `seo-audit/reports/latest.md` first.
 - Never invent numbers. Every figure needs a dated source; site numbers need their date window.
 - Don't publish, schedule, send or change site settings without an explicit go-ahead.
-- Skills live in `.claude/skills/`; docs in `docs/`.
+- Multi-agent blog pipeline: `/blog-pipeline` (or ask "write a post on X with the agents") runs brief → writer → parallel reviewers (lint script, SEO/AEO, voice, facts) → editor → gate, max 2 rounds; rules in `quality/blog-checklist.md`, lessons from your edits in `.claude/references/lessons.md` (they override defaults). Agents live in `.claude/agents/`; guide: `docs/multi-agent-pipeline.md`.
+- Skills live in `.claude/skills/`; agents in `.claude/agents/`; docs in `docs/`.

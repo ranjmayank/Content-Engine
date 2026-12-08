@@ -145,4 +145,43 @@ ok "every skill has front matter; referenced files exist"
 
 echo "8. schedules"
 python3 setup/schedule.py --dry-run | grep -q "cron" && ok "cron conversion"
+echo "9. multi-agent pipeline"
+python3 scripts/seo_lint.py tests/fixture-drafts/good-decode.md >/dev/null && ok "lint passes a clean draft"
+cat > "$WORK/lint-cfg.json" <<'JSON'
+{"brand": {"site": "https://example.com", "handles": {"linkedin": "https://www.linkedin.com/in/your-name/"}},
+ "voice": {"banned_phrases": ["delve"]}, "pipeline": {"confidential_terms": ["Acme Corp"]}}
+JSON
+(python3 scripts/seo_lint.py tests/fixture-drafts/bad-decode.md --config "$WORK/lint-cfg.json" --out "$WORK/lint.json" >/dev/null && exit 1) || true
+python3 - "$WORK/lint.json" <<'PY'
+import json, sys
+r = json.load(open(sys.argv[1])); failed = {c["id"] for c in r["checks"] if c["status"] == "fail"}
+want = {"L15", "L17", "L19", "L25", "L28", "L29", "L30", "L31"}
+assert want <= failed, f"lint missed: {want - failed}"
+assert r["verdict"] == "revise" and r["counts"]["blocker"] >= 4
+PY
+ok "lint catches leaked prompt text, placeholders, confidential names, private links, heading skips, cut-off sentences"
+python3 scripts/seo_lint.py tests/fixture-drafts/good-decode.md --live --json | python3 -c "import json,sys; r=json.load(sys.stdin); ids={c['id'] for c in r['checks']}; assert r['mode']=='live' and 'L01' not in ids and 'L28' in ids" \
+  && ok "lint --live skips draft-only checks"
+python3 - <<'PY'
+import glob, os, re
+agents = {os.path.basename(f)[:-3] for f in glob.glob(".claude/agents/*.md")}
+assert len(agents) >= 10, agents
+for f in glob.glob(".claude/agents/*.md"):
+    head = open(f).read().split("---")[1]
+    assert re.search(r"^name: " + re.escape(os.path.basename(f)[:-3]) + r"$", head, re.M), f"{f}: name must match file name"
+    assert re.search(r"^description: ", head, re.M), f"{f}: no description"
+for f in glob.glob(".claude/commands/*.md"):
+    assert "blog-pipeline/SKILL.md" in open(f).read(), f"{f}: should point at the blog-pipeline skill"
+skill = open(".claude/skills/blog-pipeline/SKILL.md").read()
+for a in agents:
+    assert f"`{a}`" in skill or a in skill, f"blog-pipeline skill never runs {a}"
+bad = []
+for f in glob.glob(".claude/agents/*.md") + glob.glob(".claude/commands/*.md") + [".claude/skills/blog-pipeline/SKILL.md", "docs/multi-agent-pipeline.md"]:
+    for m in re.findall(r"`((?:\.claude|quality|scripts|tools)/[^`<>*\s]+?\.(?:md|py|json))`", open(f).read()):
+        if not os.path.exists(m):
+            bad.append(f"{f}: {m}")
+assert not bad, "missing files:\n" + "\n".join(bad)
+PY
+ok "10 agents wired to the pipeline skill and commands; every referenced file exists"
+
 echo "All tests passed."

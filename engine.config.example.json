@@ -214,5 +214,29 @@
       "url_pattern": "/blog/{slug}/"
     }
   },
+  "pipeline": {
+    "_readme": "Multi-agent blog pipeline (/blog-pipeline and the blog-pipeline skill). Guide: docs/multi-agent-pipeline.md",
+    "use_in_daily_drafts": false,
+    "max_rounds": 2,
+    "min_voice_score": 8,
+    "min_sources_opened": 2,
+    "internal_links": [
+      2,
+      5
+    ],
+    "external_links": {
+      "deep": [
+        3,
+        6
+      ],
+      "decode": [
+        3,
+        5
+      ]
+    },
+    "confidential_terms": [],
+    "confidential_replacement": "a company I work with",
+    "out_of_scope_terms": []
+  },
   "config_version": 2
 }

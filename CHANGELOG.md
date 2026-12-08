@@ -2,6 +2,14 @@
 
 Notable changes. Your settings (`engine.config.json`, `scanner/sources/`) are never touched by an update — see [docs/UPDATING.md](docs/UPDATING.md).
 
+## 1.4.0 — 2026-12-08
+- **Multi-agent blog pipeline** (ported from the engine behind ranjanmayank.in, made config-driven): 10 agents in `.claude/agents/` — `blog-brief`, `blog-writer`, `seo-aeo-auditor`, `voice-reviewer`, `fact-checker`, `blog-editor`, `format-reviewer`, `draft-publisher`, `feedback-learner`, `post-auditor`. Brief → writer → lint + three independent reviewers in parallel → editor → gate; max 2 rounds; statuses `pass` / `needs_input` / `needs_review`; every run's files in `content/pipeline-runs/`.
+- **Easy to run:** one `blog-pipeline` skill holds the orchestration, so it works by plain request in claude.ai and by slash command in Claude Code: `/blog-pipeline new|review|daily`, `/cascade-review`, `/publish-draft`, `/blog-learn`, `/post-audit`. Guide and cheat sheet: `docs/multi-agent-pipeline.md`.
+- **`scripts/seo_lint.py`:** 31 mechanical checks (meta lengths, keyword placement, TL;DR, FAQ count and schema match, links, placeholders, leaked prompt text, heading skips, cut-off sentences…), reading your domain, handles, banned phrases and confidential terms from `engine.config.json`; `--live` for published posts, `--json` / `--out` for the reviewers.
+- **`quality/`:** the blog checklist (L/A/V/F checks with owners and severities, and the gate), format checklists for LinkedIn, Medium and Reels, and the JSON review format.
+- **Learning loop:** `.claude/references/lessons.md` and `golden-posts/` (with `anti-patterns.md`); `/blog-learn` proposes rules from your edits and applies only the ones you approve.
+- New optional `pipeline` config block (`python3 setup/init.py --migrate` adds it); `daily-drafts` can use the pipeline with `pipeline.use_in_daily_drafts`.
+
 ## 1.3.0 — 2026-12-02
 - **Daily drafts:** a new `daily-drafts` skill and scheduled-task prompt. Each day Claude picks one topic from the list (Deep post on `cadence.deep_days`, Decode otherwise; no repeats within 14 days), writes the blog/decode post, LinkedIn carousel + caption, Medium article and Reel script with the skills, reviews each with `content-feedback`, fixes and re-scores, saves to Notion and `content/`, and pushes `content/drafts/<date>.json`. Nothing is published.
 - **"Drafts done" email:** `.github/workflows/daily-drafts-email.yml` + `tools/send_drafts_email.py` — topic, each draft's feedback score before → after, links to the files and Notion pages, what needs your eye. One a day; resend with *force*.

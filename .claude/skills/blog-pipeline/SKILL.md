@@ -1,0 +1,123 @@
+---
+name: blog-pipeline
+description: Run the multi-agent blog pipeline — research brief → writer → independent reviewers (lint script, SEO/AEO, voice, facts) in parallel → editor → gate, max 2 rounds — plus its companions — review LinkedIn/Medium/Reel drafts against the blog's verified facts, learn rules from the author's edits, audit live posts, and put an approved post on the site as a draft. Use when the user says "run the pipeline", "write and review a post on X", "review this draft with the agents", "check today's LinkedIn/Medium/Reel", "learn from my edits", "audit my live posts" or "put it on the site as a draft", or types /blog-pipeline, /cascade-review, /blog-learn, /post-audit or /publish-draft.
+---
+
+# Blog pipeline (multi-agent)
+
+You are the **orchestrator**. You coordinate the agents in `.claude/agents/`; you don't write or review the post yourself. Each agent file is that role's full instructions.
+
+**First, read** `engine.config.json` (if it's missing, run the `engine-setup` skill first), its optional `pipeline` block (defaults below), `quality/blog-checklist.md` (section G is your gate), `quality/review-format.md` and `content/pipeline-runs/README.md`.
+
+```json
+"pipeline": { "max_rounds": 2, "min_voice_score": 8, "min_sources_opened": 2,
+              "internal_links": [2, 5], "external_links": {"deep": [3, 6], "decode": [3, 5]},
+              "confidential_terms": [], "confidential_replacement": "…", "out_of_scope_terms": [],
+              "use_in_daily_drafts": false }
+```
+
+## Pick the mode
+
+| The user says / types | Mode |
+|---|---|
+| "write a post on X with the agents" · `/blog-pipeline new "<topic>" [deep\|decode]` | **new** — full run |
+| "review this draft" · `/blog-pipeline review <draft.md>` | **review** — reviewers + editor + gate on an existing draft |
+| (the `daily-drafts` run, when `pipeline.use_in_daily_drafts` is true) · `/blog-pipeline daily <draft.md>` | **daily** — review mode, unattended |
+| "check today's LinkedIn / Medium / Reel" · `/cascade-review <run folder>` | **cascade** |
+| "learn from my edits" · `/blog-learn <run folder> <my version path or URL>` | **learn** |
+| "audit my live posts" · `/post-audit [all \| <url> …]` | **post-audit** |
+| "put it on the site as a draft" · `/publish-draft <run folder>` | **publish** |
+
+No mode given and only a topic → **new**. Only a file path → **review**.
+
+## How to run an agent
+
+- **Claude Code** (the Agent / Task tool is available): launch the agent by name (`subagent_type` = the file name, e.g. `seo-aeo-auditor`), passing the run folder, round and file names. Launch the reviewers **in parallel** — one message, several Agent calls.
+- **claude.ai, or no Agent tool:** play each role yourself, **one at a time**: read `.claude/agents/<name>.md`, follow it exactly, write its output file, then move on. Keep roles apart: when you act as a reviewer, read only what that agent file allows (never the writer's notes), and judge the draft as if someone else wrote it.
+- Pass each agent only what its file lists as inputs. Don't pass your own opinion of the draft.
+
+## Mode: new / review / daily
+
+### 0. Set up the run
+- Run folder: `content/pipeline-runs/<YYYY-MM-DD>-<slug>/` with a `reviews/` subfolder. Today's date in `cadence.timezone`.
+- Start `run-log.md` there: mode, topic, tier, start time. Append one line per step (agent, result, minutes).
+
+### 0b. Preflight — can agents open sources?
+The brief and the fact checker need web fetch. Make one fetch of a source the run will need. If it's refused or waits on a permission nobody answers, stop with status `needs_input` ("allow web fetch for this project") instead of running reviewers that can't verify anything.
+
+### 1. By mode
+**new**
+- If the topic isn't approved (today's `content/topic-lists/` pick or a topic the user named in this conversation), produce a topic card per the `blog-post` skill and **stop for approval**.
+- Tier: from the argument, else Deep on `cadence.deep_days`, Decode otherwise.
+- Go to step 2.
+
+**review**
+- Copy the draft's publishable part (header + post + schema; drop working-notes sections such as Topic card, Fan-out map, Pre-publish audit, Fact check) to `01-draft-v1.md`. Keep its JSON-LD as the `Schema (JSON-LD…)` section.
+- Build a minimal `00-brief.md` from the working notes in the original (topic card, fan-out map, source cards/fact check, internal links), with a `## Reviewer brief` section. No fan-out map → write "fan-out map: not available" and tell the reviewers.
+- Tell the reviewers it's review mode: checks that depend on brief work never done (A02, A14 when the original had none) are `na` with a note, not `fail`.
+- Skip to step 4.
+
+**daily** (called by `daily-drafts`, unattended)
+- Same as review; the brief is the daily run's own topic card, fan-out map and fact check. Nobody is there to ask: `needs_input` items go into `summary.md` and the run carries on.
+- Keep it lean: round 2 re-runs only the reviewers with failed blockers/majors; the fact checker re-checks only changed or failed claims.
+
+### 2. Brief — `blog-brief`
+- Fewer than `min_sources_opened` sources opened → **stop**, status `needs_input`, list the sources the author should open.
+- Questions for the author: interactive → ask them now in one message, add the answers to `00-brief.md`, continue. Unattended → continue; the writer leaves `[YOUR LINE: …]` markers.
+- Deep post, interactive: show the outline and wait for approval.
+
+### 3. Draft — `blog-writer`
+Expect `01-draft-v1.md` and `01-writer-notes.md`.
+
+### 4. Review round 1
+1. `python3 scripts/seo_lint.py <run>/01-draft-v1.md --out <run>/reviews/r1-lint.json`
+2. Then, in parallel: `seo-aeo-auditor`, `voice-reviewer`, `fact-checker` (run folder, round = 1, draft file name).
+
+### 5. Gate
+Read every `reviews/r<round>-*.json`, apply checklist §G, write `gate.json`:
+```json
+{"round": 1, "status": "pass|revise|needs_input|needs_review",
+ "open": [{"id": "A05", "severity": "blocker", "agent": "seo-aeo-auditor", "where": "…"}],
+ "needs_input": ["…"], "voice_score": 7, "lint": {"blocker": 0, "major": 2}}
+```
+- `pass` → step 7. Only `needs_input` left → step 7 with `needs_input`.
+- `revise` and round < `max_rounds` → step 6. `revise` at the last round → `needs_review`, step 7. **Never run an extra round.**
+
+### 6. Revise — `blog-editor`
+Expect `0<n+1>-draft-v<n+1>.md` + changelog. Lint again (`r<n+1>-lint.json`), re-run **only** the reviewers that failed blockers/majors (in parallel) on the new draft. Back to step 5.
+
+### 7. Hand over
+- Copy the last draft to `final.md`. Write `summary.md`: status, rounds, voice score before → after, lint before → after, open check IDs (one line each), questions for the author, minutes per step.
+- **daily mode:** stop and hand back `final.md`, `gate.json`, `summary.md`; `daily-drafts` saves and commits.
+- **By hand:** don't touch Notion or the drafts manifest. Commit the run folder: `pipeline: <slug> (<status>)`.
+- Reply in ≤8 lines: status, the 3 most important fixes, what's open, questions, path to `final.md`, and the next step (`/cascade-review` for the formats, `/publish-draft` after approval).
+
+## Mode: cascade
+1. The blog run folder must have `final.md` and a facts review; otherwise stop (formats are checked against the verified blog).
+2. Find each format draft: from the arguments, else the newest file for the post's slug in `content/linkedin/`, `content/medium/`, `content/instagram/`.
+3. One `format-reviewer` per format, in parallel, round 1.
+4. Gate with `quality/format-checklists.md` severities: pass → done. Failures → apply the reviewer's `fix` texts yourself (least text changed; facts first), save as `<name>-v2.md`, re-run only the failed reviewers. Never a third round.
+5. Add a "Formats" section to the run's `summary.md`. Commit: `cascade: <slug> (<statuses>)`.
+
+## Mode: learn
+1. The author's version is a URL → fetch and save it as `<run>/author-final.md`; a path → copy it there.
+2. Run `feedback-learner` on the run folder.
+3. Show the proposed rules from `learning.md` as a numbered list (rule · where it goes · which reviewer should have caught it) and ask which to apply.
+4. Apply **only** the approved numbers: `.claude/references/lessons.md` (right heading, date + slug) · `quality/blog-checklist.md` (next free ID) · `scripts/seo_lint.py` or `voice.banned_phrases` (then run lint on `final.md` and `author-final.md` to confirm it fails the first and passes the second) · `.claude/skills/blog-post/SKILL.md` (show before → after first).
+5. Append to `content/pipeline-runs/edit-log.csv`: `date,run,words_changed_pct,patterns,rules_applied,minutes_author_edited` (ask for the minutes). Commit: `learn: <slug> — N rules`.
+
+## Mode: post-audit
+1. Run `post-auditor` with the scope (empty = all) and output folder `content/post-audit/<today>/`.
+2. Show the top of `report.md`: posts checked, posts with blockers, fixes ranked by value with before → after text.
+3. Ask which fixes to apply. Live posts are changed only by the author, or by `review` mode on a copy when a post needs a full refresh.
+4. Commit: `post-audit: <date> — N posts, M blockers`. Suggested rhythm: weekly, after the SEO audit.
+
+## Mode: publish
+1. Confirm the author approved `final.md` in this conversation (or `summary.md` records it). No approval → stop and ask.
+2. Run `draft-publisher` with the run folder.
+3. Show `publish.md`: the draft link or file, failing checks with fixes, values to paste, the after-publish checklist. Commit: `publish-draft: <slug>`.
+
+## Rules for every mode
+- Never publish, schedule or send anything. Drafts only.
+- Never invent a fact, quote, client or number to clear a check; route it to `needs_input`.
+- Commits from scheduled runs end with the Co-Authored-By line the session gives you.

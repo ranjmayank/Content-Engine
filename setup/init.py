@@ -240,7 +240,8 @@ Read `engine.config.json` at the start of any content task: it holds the brand, 
 - Check `seo-audit/reports/latest.md` before publishing advice: fix critical site issues before writing more content.
 - Never invent numbers. Every figure needs a dated source; site numbers need their date window.
 - Write as {a['name']}: {cfg['voice']['description']}. Never use: {', '.join(cfg['voice']['banned_phrases'])}.{conf}
-- Skills live in `.claude/skills/`; docs in `docs/`. Don't publish, schedule or send anything without an explicit go-ahead.
+- Multi-agent blog pipeline: `/blog-pipeline` (or ask "write a post on X with the agents") runs brief → writer → parallel reviewers (lint script, SEO/AEO, voice, facts) → editor → gate, max 2 rounds; rules in `quality/blog-checklist.md`, lessons from your edits in `.claude/references/lessons.md` (they override defaults). Agents live in `.claude/agents/`; guide: `docs/multi-agent-pipeline.md`.
+- Skills live in `.claude/skills/`; agents in `.claude/agents/`; docs in `docs/`. Don't publish, schedule or send anything without an explicit go-ahead.
 """
 
 

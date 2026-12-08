@@ -54,6 +54,8 @@ Only real stories from `story-bank.md` — never quote it beyond what the post n
 
 Run `content-feedback` on **each** draft. Fix everything it lists as Must fix, then re-score. Keep the before → after score (out of 10) and a 3–5 line list of what changed.
 
+**With the multi-agent pipeline** (`pipeline.use_in_daily_drafts` is true): instead of the single review above, put the blog draft through `.claude/skills/blog-pipeline/SKILL.md` in **daily** mode (independent lint, SEO/AEO, voice and fact reviewers, an editor, max 2 rounds), then the LinkedIn, Medium and Reel drafts through **cascade** mode against the blog's verified facts. Use the run's `final.md` and `-v2` files as the drafts you save in step 6; take the scores from the voice review (before → after) and add the run's open check IDs and `needs_input` questions to `needs_attention`. Add the run folder path as the first `needs_attention` line, so the email links it. It costs more usage per day, so it's off by default.
+
 ## 6. Save for review
 
 **Notion (if `integrations.notion`):** create one page per draft in the drafts database (`drafts.notion_data_source`) with: Draft (e.g. "Decode — <title>"), Date = today, Topic, Topic ID, Format (Deep post / Decode post / LinkedIn post / LinkedIn carousel / Medium article / Reel script), Pillar, Status "Needs review", Feedback score ("before → after"), Word count, Primary keyword (blog), Sources. Page body: the full ready-to-paste draft first, then **Decisions made**, **Feedback & fixes**, **Fact check** (each number → source, date; unread sources flagged). Also one **Run summary** page: topic and why, runner-up topics, links to the draft pages, anything that failed. Keep every page URL.
