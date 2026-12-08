@@ -8,7 +8,7 @@ One Claude run that writes, reviews and fixes its own draft stops improving at a
 |---|---|---|
 | **Claude Code** (terminal, desktop app, or a claude.ai code session on this repo) | Type a slash command, e.g. `/blog-pipeline new "usage-based pricing benchmarks" deep` | Real subagents; the three reviewers run in parallel |
 | **claude.ai** (a project or chat with this repo attached) | Ask in plain words: *"Write a post on usage-based pricing benchmarks with the agents"* | The `blog-pipeline` skill plays each role in turn; same files, same gate |
-| **Terminal, no AI** | `python3 scripts/seo_lint.py content/blog/<file>.md` | The 31 mechanical checks only, in a second |
+| **Terminal, no AI** | `python3 scripts/seo_lint.py content/blog/<file>.md` · `python3 scripts/outline_lint.py <outline.md or .docx>` | The 31 draft checks or the 20 outline checks, in a second |
 
 ### The commands
 
@@ -16,14 +16,20 @@ One Claude run that writes, reviews and fixes its own draft stops improving at a
 |---|---|---|
 | `/blog-pipeline new "<topic>" [deep\|decode]` | "write a post on X with the agents" | Full run: brief → draft → review → fix → `final.md` |
 | `/blog-pipeline review <draft.md>` | "review this draft with the agents" | Reviewers + editor + gate on a draft you already have |
+| `/blog-outline "<topic>"` | "outline X with the agents" | Brief + outline in your template, checked by lint and the three reviewers, then stops for your approval |
+| `/blog-outline review <outline.md or .docx>` | "review this outline with the agents" | Checks an outline you wrote (a Google Docs/Word export works) and lists every fix as before → after |
 | `/cascade-review <run folder>` | "check today's LinkedIn, Medium and Reel" | Each format checked against its skill and the blog's verified facts |
 | `/publish-draft <run folder>` | "put it on the site as a draft" | WordPress draft (or static-site file) + checks + `publish.md`. Never publishes |
 | `/blog-learn <run folder> <your version>` | "learn from my edits" | Compares what you published with `final.md`; proposes rules; applies only what you approve |
 | `/post-audit [all \| <url>]` | "audit my live posts" | Checks the wording of live posts (leaked prompt text, cut-off sentences, bad links) ranked by search value |
 
-A normal week: `/blog-pipeline new …` → read `final.md`, answer its questions → `/cascade-review` → `/publish-draft` → publish it yourself → `/blog-learn`. Monthly: `/post-audit`.
+A normal week: `/blog-outline "…"` → approve the outline → `/blog-pipeline new …` → read `final.md`, answer its questions → `/cascade-review` → `/publish-draft` → publish it yourself → `/blog-learn`. Monthly: `/post-audit`.
 
 **Daily drafts:** set `"pipeline": {"use_in_daily_drafts": true}` in `engine.config.json` and the scheduled `daily-drafts` run sends its blog through the pipeline (daily mode) and its formats through cascade review. It uses more of your Claude usage, so it's off by default.
+
+## Outlines come first
+
+Every Deep post starts from an outline in the shape of `.claude/references/outline-template.md`: post details (with real character counts), an audit table for refreshes, competitors and a dated AI-answers table, the fan-out map with Search Console evidence, every H2 with its word budget and its opening answer written out, the TL;DR and FAQ written out, and tables of internal links (with placement), images (with alt text) and source cards. The outline is checked by `scripts/outline_lint.py` (O01–O20) and by the SEO/AEO, voice and fact reviewers in outline mode (`quality/outline-checklist.md`) before you see it. Fixing a wrong number or a missing answer in an outline costs a line; in a 3,000-word draft it costs a rewrite.
 
 ## How it works
 

@@ -33,3 +33,6 @@ You are the editor. You take the reviews and make the draft pass them, without r
 Then run `python3 scripts/seo_lint.py <new draft>` and fix any new lint blockers/majors you introduced.
 
 Return in ≤4 lines: new draft path, checks fixed, checks left open and why, lint result.
+
+## Outline mode
+When the orchestrator says **outline mode**, revise the outline instead of a draft: read `reviews/o<round>-*.json`, fix the failed checks with the least change (facts first: cut or source every unbacked number), keep the template's headings, and write `00-outline-v<n+1>.md` plus `00-outline-changelog.md`. Then run `python3 scripts/outline_lint.py` on it. Never invent a work moment or a source to clear a check — list it under "Still needed from you".

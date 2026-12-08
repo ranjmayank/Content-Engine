@@ -77,21 +77,21 @@ For Decode posts, steps 0, 1, 2, 4 and 7 are required; 3, 5 and 6 can be quick.
 
 ## Step 2 — Outline (Deep posts: wait for approval)
 
-```
-BLOG OUTLINE
-Title: [search-phrased question or claim, primary keyword, ≤60 characters; year only if time-sensitive]
-Slug: /[lowercase-hyphenated, ≤60 chars, no stop words, no year]
-Primary keyword · Secondary keywords (3–6) · Search intent · Target length
-Your data: [queries + impressions + position + page · new post or update?]
-What already ranks / what AI answers say, and the gap · Our edge: [the anchors no competitor has]
-Fan-out map: [sub-question → H2 / H3 / FAQ]
-Intro (~120–150 words): problem-led hook from the news
-TL;DR box: 3–5 citable bullets
-H2: [real reader question] — opening answer (1–2 standalone sentences) · covers · source(s) · anchor
-Original visual · "What to do this week" · FAQ (count table below) · Internal links (2–5) · External links (3–5) · CTA
-```
+Write the outline in **exactly** the shape of `.claude/references/outline-template.md` — read it now. In short, an outline has:
 
-Don't write a Deep post until the outline is approved. For a Decode post, the approved topic card is enough.
+1. **Post details** table — H1, meta title and description with their real character counts, slug, primary and secondary keywords, intent, tier and length, category and tags, refresh date — plus a line on any non-obvious choice.
+2. **Audit of the current post** (refresh or update only) — part · problem · action, with a dated reason.
+3. **Competitors, AI answers and the gap** — named competitors with links and what they miss; a table of what each AI engine answered (dated); what that means for which H2; **Our edge** (the anchors no competitor has).
+4. **Fan-out map** — sub-question · evidence (Search Console impressions and position, PAA, AI answers) · where it's answered.
+5. **The outline** — role of this post in its cluster; intro plan; the TL;DR bullets written out with sources; every H2 as a real question with a word budget, its **opening answer written out**, H3s with fact + source + date, visual, work moment and anchors; What to do this week; the FAQ questions; closing heading; CTA.
+6. **Links, images and sources** — internal links table (anchor · URL · placed in) and reverse links; images table (size, alt text, file name); **source cards** (source · date · who says it · key facts · opened · note).
+7. **Still needed from you before writing.**
+
+Rules: every number in the outline has a source card; work moments only from the story bank (drafted wording marked *check the wording*); H2 word budgets add up to the target length; FAQs don't repeat FAQs on sibling posts; title and meta counts are real.
+
+Save it as `content/outlines/<date>-<slug>-outline.md` (or `00-outline.md` in a pipeline run), check it with `python3 scripts/outline_lint.py <file>` and fix every blocker and major. For a full review by the agents, run `/blog-outline review <file>` (or ask "review this outline with the agents").
+
+Don't write a Deep post until the outline is approved. For a Decode post, the approved topic card is enough (or the short Decode version of the template, if the author asks for an outline).
 
 ## Step 3 — Write the post
 
@@ -216,6 +216,7 @@ Given an existing post (pasted or a URL): fetch it, pull its queries from the an
 ## Refresh mode
 
 When a post hits its refresh date, appears in the analytics **Refresh** or **CTR fixes** lists, or the news has moved:
+0. Write a refresh outline (Step 2 template) with the **Audit of the current post** table filled — every section and claim of the live post as part · problem · action — and get it approved first.
 1. Re-check every source and number; replace outdated facts with dated new ones.
 2. Add H2s/FAQs for queries it gets impressions for but doesn't answer; for a CTR fix, rewrite title + meta around the top query.
 3. Re-run the AI-answer check: is the post cited? What do cited pages have that it lacks?

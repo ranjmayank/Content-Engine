@@ -1,6 +1,6 @@
 ---
 name: blog-pipeline
-description: Run the multi-agent blog pipeline — research brief → writer → independent reviewers (lint script, SEO/AEO, voice, facts) in parallel → editor → gate, max 2 rounds — plus its companions — review LinkedIn/Medium/Reel drafts against the blog's verified facts, learn rules from the author's edits, audit live posts, and put an approved post on the site as a draft. Use when the user says "run the pipeline", "write and review a post on X", "review this draft with the agents", "check today's LinkedIn/Medium/Reel", "learn from my edits", "audit my live posts" or "put it on the site as a draft", or types /blog-pipeline, /cascade-review, /blog-learn, /post-audit or /publish-draft.
+description: Run the multi-agent blog pipeline — research brief and outline (checked by the agents before writing) → writer → independent reviewers (lint script, SEO/AEO, voice, facts) in parallel → editor → gate, max 2 rounds — plus its companions — review LinkedIn/Medium/Reel drafts against the blog's verified facts, learn rules from the author's edits, audit live posts, and put an approved post on the site as a draft. Use when the user says "run the pipeline", "write and review a post on X", "review this draft with the agents", "check today's LinkedIn/Medium/Reel", "learn from my edits", "audit my live posts" or "put it on the site as a draft", "outline X with the agents", "review this outline", or types /blog-pipeline, /blog-outline, /cascade-review, /blog-learn, /post-audit or /publish-draft.
 ---
 
 # Blog pipeline (multi-agent)
@@ -20,7 +20,9 @@ You are the **orchestrator**. You coordinate the agents in `.claude/agents/`; yo
 
 | The user says / types | Mode |
 |---|---|
-| "write a post on X with the agents" · `/blog-pipeline new "<topic>" [deep\|decode]` | **new** — full run |
+| "write a post on X with the agents" · `/blog-pipeline new "<topic>" [deep\|decode]` | **new** — full run (Deep: outline is reviewed and approved before writing) |
+| "outline X with the agents" · `/blog-outline "<topic>"` | **outline** — brief + outline + outline review, then stop for approval |
+| "review this outline with the agents" · `/blog-outline review <outline.md or .docx>` | **outline-review** — lint + agents check an outline you already have |
 | "review this draft" · `/blog-pipeline review <draft.md>` | **review** — reviewers + editor + gate on an existing draft |
 | (the `daily-drafts` run, when `pipeline.use_in_daily_drafts` is true) · `/blog-pipeline daily <draft.md>` | **daily** — review mode, unattended |
 | "check today's LinkedIn / Medium / Reel" · `/cascade-review <run folder>` | **cascade** |
@@ -28,7 +30,7 @@ You are the **orchestrator**. You coordinate the agents in `.claude/agents/`; yo
 | "audit my live posts" · `/post-audit [all \| <url> …]` | **post-audit** |
 | "put it on the site as a draft" · `/publish-draft <run folder>` | **publish** |
 
-No mode given and only a topic → **new**. Only a file path → **review**.
+No mode given and only a topic → **new**. Only a file path → **review** (or **outline-review** if the file is an outline: it has a "Post details" table and "H2 1:" plans).
 
 ## How to run an agent
 
@@ -61,10 +63,12 @@ The brief and the fact checker need web fetch. Make one fetch of a source the ru
 - Same as review; the brief is the daily run's own topic card, fan-out map and fact check. Nobody is there to ask: `needs_input` items go into `summary.md` and the run carries on.
 - Keep it lean: round 2 re-runs only the reviewers with failed blockers/majors; the fact checker re-checks only changed or failed claims.
 
-### 2. Brief — `blog-brief`
+### 2. Brief and outline — `blog-brief`
+Expect `00-brief.md` and `00-outline.md` (the outline the author approves, in `.claude/references/outline-template.md` shape).
 - Fewer than `min_sources_opened` sources opened → **stop**, status `needs_input`, list the sources the author should open.
 - Questions for the author: interactive → ask them now in one message, add the answers to `00-brief.md`, continue. Unattended → continue; the writer leaves `[YOUR LINE: …]` markers.
-- Deep post, interactive: show the outline and wait for approval.
+- **Deep post:** run the outline review (**Mode: outline-review**, steps 2–4, on `00-outline.md`), then show the author the reviewed outline and wait for approval. Unattended (daily): run the review, record it in `summary.md`, and carry on with the reviewed outline.
+- The writer works from the **approved** outline: if the author edited it, their version wins.
 
 ### 3. Draft — `blog-writer`
 Expect `01-draft-v1.md` and `01-writer-notes.md`.
@@ -91,6 +95,15 @@ Expect `0<n+1>-draft-v<n+1>.md` + changelog. Lint again (`r<n+1>-lint.json`), re
 - **daily mode:** stop and hand back `final.md`, `gate.json`, `summary.md`; `daily-drafts` saves and commits.
 - **By hand:** don't touch Notion or the drafts manifest. Commit the run folder: `pipeline: <slug> (<status>)`.
 - Reply in ≤8 lines: status, the 3 most important fixes, what's open, questions, path to `final.md`, and the next step (`/cascade-review` for the formats, `/publish-draft` after approval).
+
+## Mode: outline / outline-review
+Checks an outline before anything is written (`quality/outline-checklist.md`). **outline** first runs `blog-brief` for the topic (steps 0–2 above) and reviews its `00-outline.md`; **outline-review** takes the author's file.
+1. **Set up:** run folder as in step 0. For a .docx, convert it: `pandoc <file> -t gfm --wrap=none -o <run>/00-outline.md`; otherwise copy it there. Keep the original untouched.
+2. **Lint:** `python3 scripts/outline_lint.py <run>/00-outline.md --out <run>/reviews/o1-lint.json`.
+3. **Review, in parallel, in outline mode:** `seo-aeo-auditor` (OA), `voice-reviewer` (OV), `fact-checker` (OF). Tell each "outline mode", the round and the file.
+4. **Gate** (outline-checklist §G) → `gate-outline.json`. Fails and round 1 → `blog-editor` in outline mode → `00-outline-v2.md`, then lint + only the reviewers that failed. Never a third round.
+5. **Hand over:** `outline-summary.md` — status, the fixes made, open check IDs, every number that's still unverified, questions for the author. For **outline-review**, also list the changes as before → after so the author can apply them to their own document; don't overwrite their file.
+6. Reply in ≤8 lines: status, the 3 most important fixes, open questions, path to the reviewed outline. Stop: writing starts only after the author approves (then `/blog-pipeline new` uses this run folder).
 
 ## Mode: cascade
 1. The blog run folder must have `final.md` and a facts review; otherwise stop (formats are checked against the verified blog).

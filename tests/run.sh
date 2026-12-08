@@ -184,4 +184,21 @@ assert not bad, "missing files:\n" + "\n".join(bad)
 PY
 ok "10 agents wired to the pipeline skill and commands; every referenced file exists"
 
+echo "10. outlines"
+python3 scripts/outline_lint.py tests/fixture-outlines/good-outline.md >/dev/null && ok "outline lint passes a complete outline"
+(python3 scripts/outline_lint.py tests/fixture-outlines/bad-outline.md --out "$WORK/olint.json" >/dev/null && exit 1) || true
+python3 - "$WORK/olint.json" <<'PY2'
+import json, sys
+r = json.load(open(sys.argv[1])); failed = {c["id"] for c in r["checks"] if c["status"] == "fail"}
+want = {"O04", "O06", "O08", "O12", "O16", "O19"}
+assert want <= failed, f"outline lint missed: {want - failed}"
+o18 = next(c for c in r["checks"] if c["id"] == "O18")
+assert "38%" in o18["detail"], o18
+PY2
+ok "outline lint catches missing sections, opening answers, dangling fan-out rows, unsourced numbers, private links"
+for f in .claude/agents/seo-aeo-auditor.md .claude/agents/voice-reviewer.md .claude/agents/fact-checker.md .claude/agents/blog-editor.md; do
+  grep -q "## Outline mode" "$f" || { echo "no outline mode: $f"; exit 1; }; done
+grep -q "Mode: outline / outline-review" .claude/skills/blog-pipeline/SKILL.md && grep -q "outline-template.md" .claude/skills/blog-post/SKILL.md \
+  && ok "reviewers, pipeline and blog-post skill know the outline template"
+
 echo "All tests passed."

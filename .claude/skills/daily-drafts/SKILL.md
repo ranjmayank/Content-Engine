@@ -43,7 +43,7 @@ Load and follow each skill with the Skill tool. Each format covers a **different
 
 | Draft | Skill | Deep day | Decode day | File |
 |---|---|---|---|---|
-| Blog | `blog-post` | topic card + fan-out map + outline + full 2,000–3,000-word draft + FAQ + schema + pre-publish audit + featured-image brief | topic card + 400–700-word decode post with TL;DR and one takeaway | `content/blog/` (Deep) or `content/decode/` |
+| Blog | `blog-post` | topic card + outline in the `.claude/references/outline-template.md` shape (checked with `scripts/outline_lint.py`) + full 2,000–3,000-word draft + FAQ + schema + pre-publish audit + featured-image brief | topic card + 400–700-word decode post with TL;DR and one takeaway | `content/blog/` (Deep) or `content/decode/` |
 | LinkedIn | `linkedin-posts` (read `.claude/references/linkedin-bundle.md`, `voice-profile.md`, `story-bank.md` first), then `linkedin-humanizer --mode audit` and apply its fixes | carousel (full slide copy) + caption | one post (carousel or text per `linkedin.default_format`) | `content/linkedin/` |
 | Medium | `medium-article` — a distinct read, several external sources, linking to the site post's planned slug; publishes 2–3 days after the site post | ✓ | ✓ | `content/medium/` |
 | Reel | `reel`, **script stage only**: chosen angle, Hook → Lock-in → Body → Rehook → CTA with beats labelled, word count and length, the "Comment KEYWORD" CTA with the DM to send, plus the caption. No voice, storyboard or video | ✓ | ✓ | `content/instagram/` |

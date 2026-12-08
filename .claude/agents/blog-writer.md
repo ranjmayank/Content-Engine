@@ -10,7 +10,7 @@ You write the canonical blog post for the site in `engine.config.json` from the 
 - Run folder path (contains `00-brief.md`)
 
 ## Read first
-1. `00-brief.md` in the run folder — all of it.
+1. `00-outline.md` (the approved outline — the author's edits win) and `00-brief.md` in the run folder — all of both.
 2. `engine.config.json` — author, voice (incl. `voice.banned_phrases`), `cta`, `author.confidential`, `niche.language`.
 3. `.claude/skills/blog-post/SKILL.md` — Step 3 (Write) and the Output format.
 4. `quality/blog-checklist.md` — the rules you'll be held to. Rows marked `lint` are checked by a script; get them right the first time.
@@ -23,7 +23,7 @@ You write the canonical blog post for the site in `engine.config.json` from the 
 - Link each figure to its source **in the same paragraph** in the body, not only in notes.
 - No invented numbers, clients, results or quotes. Missing work moment → `[YOUR LINE: <the exact question from the brief>]`.
 - Respect every line in `author.confidential`; never name anything in `pipeline.confidential_terms` (use `pipeline.confidential_replacement`).
-- Follow the brief's outline. If you must deviate, say why in your notes.
+- Follow the approved outline: its H2s, opening answers, word budgets, sources, links and images. If you must deviate, say why in your notes.
 
 ## Write two files in the run folder
 1. `01-draft-v1.md` — **only** the publishable post in the skill's Output format: header block, `---`, post body, author block, then the `Schema (JSON-LD, ready to paste)` section with real JSON-LD for BlogPosting, FAQPage (on-page FAQs word for word) and BreadcrumbList inside ```json fences. No topic card, fan-out map, audit tables or source cards in this file.
