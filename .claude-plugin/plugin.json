@@ -1,0 +1,44 @@
+{
+  "name": "content-engine",
+  "displayName": "Content Engine",
+  "version": "1.4.1",
+  "description": "An open-source content operating system for one person or a small team: an AEO + SEO blog pipeline with 10 review agents (brief, writer, SEO/AEO, voice, fact checker, editor, format reviewer, publisher, learner, live-post auditor), outlines checked before writing, LinkedIn and Instagram skill sets, Reels, Medium, newsletter, search analytics, SEO audit and AI-visibility tracking. One front door: /engine.",
+  "author": {
+    "name": "Mayank Ranjan",
+    "url": "https://ranjanmayank.in"
+  },
+  "homepage": "https://github.com/ranjmayank/Content-Engine",
+  "repository": "https://github.com/ranjmayank/Content-Engine",
+  "license": "MIT",
+  "keywords": [
+    "content",
+    "seo",
+    "aeo",
+    "blog",
+    "linkedin",
+    "instagram",
+    "reels",
+    "marketing",
+    "agents",
+    "writing"
+  ],
+  "skills": [
+    "./.claude/skills/"
+  ],
+  "commands": [
+    "./.claude/commands/"
+  ],
+  "agents": [
+    "./.claude/agents/blog-brief.md",
+    "./.claude/agents/blog-editor.md",
+    "./.claude/agents/blog-writer.md",
+    "./.claude/agents/draft-publisher.md",
+    "./.claude/agents/fact-checker.md",
+    "./.claude/agents/feedback-learner.md",
+    "./.claude/agents/format-reviewer.md",
+    "./.claude/agents/post-auditor.md",
+    "./.claude/agents/seo-aeo-auditor.md",
+    "./.claude/agents/voice-reviewer.md"
+  ],
+  "icon": "./.claude-plugin/icon.png"
+}

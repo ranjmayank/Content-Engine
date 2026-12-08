@@ -2,6 +2,10 @@
 
 Notable changes. Your settings (`engine.config.json`, `scanner/sources/`) are never touched by an update — see [docs/UPDATING.md](docs/UPDATING.md).
 
+## 1.4.1 — 2026-12-08
+- **Easy install:** paste the repo link into Claude ([INSTALL.md](INSTALL.md) tells Claude what to do), install as a Claude Code plugin (`/plugin install content-engine --marketplace ranjmayank/content-engine`; `.claude-plugin/plugin.json` + `marketplace.json`, validated), or copy the folders into a project.
+- Skills, agents and scripts work in both layouts: engine files from the repo or `${CLAUDE_PLUGIN_ROOT}`, your settings and data from the project (`seo_lint.py` and `tools/engine_config.py` read the project's `engine.config.json` first). `engine-setup` has a plugin-mode path; `/engine` carries the working rules (a plugin's CLAUDE.md isn't loaded).
+
 ## 1.4.0 — 2026-12-08
 - **Multi-agent blog pipeline** (ported from the engine behind ranjanmayank.in, made config-driven): 10 agents in `.claude/agents/` — `blog-brief`, `blog-writer`, `seo-aeo-auditor`, `voice-reviewer`, `fact-checker`, `blog-editor`, `format-reviewer`, `draft-publisher`, `feedback-learner`, `post-auditor`. Brief → writer → lint + three independent reviewers in parallel → editor → gate; max 2 rounds; statuses `pass` / `needs_input` / `needs_review`; every run's files in `content/pipeline-runs/`.
 - **Easy to run:** one `blog-pipeline` skill holds the orchestration, so it works by plain request in claude.ai and by slash command in Claude Code: `/blog-pipeline new|review|daily`, `/cascade-review`, `/publish-draft`, `/blog-learn`, `/post-audit`. Guide and cheat sheet: `docs/multi-agent-pipeline.md`.

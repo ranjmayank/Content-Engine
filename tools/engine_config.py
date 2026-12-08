@@ -9,7 +9,9 @@ import os
 from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG_PATH = os.path.join(ROOT, "engine.config.json")
+# a project's own settings win (plugin installs run the tools from the plugin folder)
+_CWD_CONFIG = os.path.join(os.getcwd(), "engine.config.json")
+CONFIG_PATH = _CWD_CONFIG if os.path.exists(_CWD_CONFIG) else os.path.join(ROOT, "engine.config.json")
 TERRITORIES_PATH = os.path.join(ROOT, "scanner", "sources", "territories.json")
 
 

@@ -33,7 +33,8 @@ def load_config():
     import os
     argv = sys.argv
     override = argv[argv.index("--config") + 1] if "--config" in argv[:-1] else os.environ.get("ENGINE_CONFIG")
-    for f in ([Path(override)] if override else [ROOT / "engine.config.json", ROOT / "engine.config.example.json"]):
+    # the project you run it from first (plugin installs), then the engine's own folder
+    for f in ([Path(override)] if override else [Path.cwd() / "engine.config.json", ROOT / "engine.config.json", ROOT / "engine.config.example.json"]):
         if f.exists():
             try:
                 return json.loads(f.read_text(encoding="utf-8"))

@@ -1,7 +1,11 @@
 ---
 name: engine
 description: The one front door to the Content Engine — the user says what they want in plain words ("write a post about X", "what should I post today", "check this draft", "how is my site doing", "make a reel") and this skill picks the right skill, agent pipeline or tool and runs it. Use when the user types /engine, asks what the engine can do, isn't sure which skill to use, or gives a content request that doesn't name a skill.
+argument-hint: '[what you want, in plain words]'
 ---
+
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
 
 # Engine — one front door
 
@@ -46,6 +50,16 @@ The user shouldn't need to know the skill names. Read the request, pick **one** 
 - **One route at a time.** Finish it, then offer the single most useful next step ("Outline approved? Say *write it*.").
 - **Draft-only.** Nothing is published, posted, scheduled or sent without an explicit go-ahead on the exact text.
 - **Short reply at the end:** what was made, where the file is, what needs the user, the next step.
+
+## Working rules (always — also when installed as a plugin, where CLAUDE.md isn't loaded)
+
+- Read `engine.config.json` before any content task; no file → `engine-setup` first.
+- Stay inside `niche.pillars`; never cover `niche.out_of_scope`.
+- Propose the topic and wait for approval before writing (the scheduled `daily-drafts` run has standing approval and never publishes). One topic at a time, covered across formats.
+- Never invent numbers, quotes, clients or results. Every figure has a dated source; site numbers carry their date window.
+- Respect `author.confidential` everywhere.
+- `lessons.md` and `standing-answers.md` override defaults.
+- Nothing is published, posted, scheduled or sent without an explicit go-ahead on the exact text.
 
 ## The menu (for bare `/engine`)
 

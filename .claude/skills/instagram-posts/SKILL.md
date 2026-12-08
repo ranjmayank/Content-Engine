@@ -3,6 +3,9 @@ name: instagram-posts
 description: Write Instagram feed posts for the author in engine.config.json — carousels (the cover that earns the swipe, slide-by-slide copy, 1080x1350 files) and captions (the line that survives the "... more" cut, one ask, search terms, up to five hashtags), linted with caption.py before they go out. Use when the user asks for an Instagram post, carousel, caption, swipe post, hashtags, or to turn a blog post or idea into an Instagram post. For Reels use instagram-reels; for Stories use instagram-stories.
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 # Instagram posts — carousels and captions
 
 **First, read `engine.config.json`** (write in `niche.language`): `brand` (incl. `brand.handles.instagram`), `author`, `niche.audience`, `voice`, the `instagram` block, `hashtags`, `colors` and `author.confidential`. Then `.claude/references/instagram-bundle.md` (shared rules, where files live, what never to do). The author's voice is `.claude/references/voice-profile.md`; real proof comes only from `.claude/references/story-bank.md`. If `engine.config.json` is missing, run `engine-setup` first.

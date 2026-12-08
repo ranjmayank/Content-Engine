@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "content-engine",
+  "description": "The Content Engine for Claude: blog pipeline with review agents, LinkedIn and Instagram skills, analytics and SEO audit",
+  "owner": {
+    "name": "Mayank Ranjan",
+    "url": "https://ranjanmayank.in"
+  },
+  "plugins": [
+    {
+      "name": "content-engine",
+      "description": "38 skills and 10 review agents: AEO + SEO blog posts checked by independent agents before you see them, outlines verified before writing, LinkedIn and Instagram sets, Reels, analytics and SEO audit. Start with /engine.",
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/ranjmayank/Content-Engine"
+    }
+  ]
+}

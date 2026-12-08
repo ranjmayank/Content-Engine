@@ -3,6 +3,9 @@ name: content-feedback
 description: Give brutally honest, strategic pre-publish feedback on any draft — blog post, decode post, LinkedIn post or carousel, Reel script, X thread, newsletter, Medium article, solution brief, whitepaper, landing or website copy — against Google Search Central, SEO, AEO/GEO, E-E-A-T, the anchor rule and the brand's voice, with a scorecard, ranked fixes, a rewritten weakest section and one verdict. Use when the user types /feedback or asks to review, critique, audit or improve content, "what's wrong with this", "make this better", "is this good enough to publish", "will this rank", "does this convert", or pastes content and asks for an opinion. Also run it on every draft the daily drafting run produces.
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 # Content Feedback — brutally honest SEO, AEO & content advisor
 
 **First, read `engine.config.json`** (and write in `niche.language`, default English): `brand`, `author` (incl. `author.confidential`), `niche.pillars`, `niche.out_of_scope`, `niche.audience`, `voice` (incl. `banned_phrases`), `cta`, `channels`. For site content also read `analytics/opportunities.json` (does the piece target a query the site already shows for?) and `seo-audit/reports/latest.md` (known site issues). If the file is missing, run `engine-setup` first.

@@ -3,6 +3,9 @@ name: blog-cascade
 description: Turn one finished deep blog post into its full distribution set — 2 LinkedIn posts, a newsletter section, an 8-slide carousel, a Reel script, a quote card, and the publishing checklist for the site and Medium. Use when a blog post is done and needs distributing.
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 # Blog Cascade
 
 **First, read `engine.config.json`** (and write in `niche.language`, default English) — `channels` decides which assets to make (skip any channel that's off), `brand.handles` goes in CTAs, `hashtags`, `voice` and `author.confidential` apply to everything.

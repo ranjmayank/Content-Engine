@@ -6,6 +6,9 @@ metadata:
   author: Sergey Bulaev (MIT, github.com/sergebulaev/linkedin-skills); adapted for Content Engine
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 # LinkedIn Humanizer V3
 
 > **In this engine:** read `engine.config.json` (author, audience, pillars, voice, `author.confidential`) and `../../references/linkedin-bundle.md` first. It says how this skill runs here: **no scraping tools** — LinkedIn text is pasted in by the author; posting is draft-only copy-paste; visuals come from Canva — and holds the shared voice rules. The author's voice: `../../references/voice-profile.md`; their stories and numbers: `../../references/story-bank.md`.

@@ -3,6 +3,9 @@ name: x-thread
 description: Write an X (Twitter) thread or single post from a blog post or news item — hook tweet, 5–10 numbered posts, a closing post with the link, and alt text for any image. Use when the user asks for a tweet, X post, Twitter thread, or thread version of a post. (For YouTube Shorts and Instagram Reels, use the reel skill — the same vertical script works for both.)
 ---
 
+> **Where files are:** engine files (`.claude/references/`, `quality/`, `scripts/`, `templates/`, other skills) are in this repo — or under `${CLAUDE_PLUGIN_ROOT}` when the engine is installed as a plugin. Your own files (`engine.config.json`, `content/`, `analytics/`, `scanner/`, and the `story-bank.md`, `voice-profile.md`, `lessons.md`, `standing-answers.md` you fill in `.claude/references/`) live in the current project; a project copy always wins, and anything you write goes to the project.
+
+
 # X thread
 
 **First, read `engine.config.json`** (and write in `niche.language`, default English) (voice, pillars, audience, `brand.handles.x`, `hashtags`, confidential).
