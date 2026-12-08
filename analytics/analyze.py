@@ -336,6 +336,10 @@ def analyze(d):
         o["channels"] = [{"channel": k, "sessions": int(v)} for k, v in sorted(chan.items(), key=lambda x: -x[1])]
         o["key_event_pages"] = [{"page": p, "key_events": int(v)} for p, v in sorted(page_ke.items(), key=lambda x: -x[1]) if v][:10]
 
+    # Data quality: spam referrers and key events that fire on every visit (shown as section 0)
+    if has_ga4:
+        o["data_quality"] = data_quality(g_cur)
+
     # 11. Clarity
     cl = analyze_clarity(o.get("window"))
     if cl:
@@ -345,6 +349,35 @@ def analyze(d):
 
 def fmt_n(x):
     return f"{int(x):,}"
+
+
+def data_quality(rows):
+    """Flag GA4 numbers that can't be trusted as they are."""
+    by_src = defaultdict(lambda: defaultdict(float))
+    for r in rows:
+        src = r["sessionSource"]
+        if src in ("(direct)", "(not set)", "google", "bing") or ai_source(src):
+            continue
+        s = num(r["sessions"])
+        by_src[src]["sessions"] += s
+        by_src[src]["engaged"] += num(r["engagedSessions"])
+        by_src[src]["seconds"] += num(r["averageSessionDuration"]) * s
+    spam = []
+    for src, v in by_src.items():
+        if v["sessions"] >= 5 and v["engaged"] / v["sessions"] < 0.1 and v["seconds"] / v["sessions"] < 10:
+            spam.append({"source": src, "sessions": int(v["sessions"]), "engaged": int(v["engaged"]),
+                         "avg_seconds": round(v["seconds"] / v["sessions"], 1)})
+    t = ga4_totals(rows)
+    warnings = []
+    spam_sessions = sum(x["sessions"] for x in spam)
+    if spam:
+        warnings.append(f"{spam_sessions} of {int(t['sessions'])} sessions come from referrers that look like spam bots "
+                        f"(5+ sessions, under 10% engaged, under 10 s): {', '.join(x['source'] for x in spam)}. "
+                        "Read sessions, referrals and key events without them; exclude them in GA4 (Admin → Data filters / unwanted referrals).")
+    if t["sessions"] >= 20 and t["key_events"] / t["sessions"] >= 0.8:
+        warnings.append(f"Key events ({int(t['key_events'])}) are {t['key_events'] / t['sessions']:.0%} of sessions — almost every visit counts as a conversion, "
+                        "so a page view or session_start is probably marked as a key event. Check GA4 Admin → Key events; until then, ignore key-event numbers.")
+    return {"suspect_referrers": sorted(spam, key=lambda x: -x["sessions"]), "spam_sessions": spam_sessions, "warnings": warnings}
 
 
 def report(o):
@@ -360,6 +393,9 @@ def report(o):
         L.append(f"> ⚠️ {e.split(':')[0]}: {(m.group(1) if m else first)[:220]}")
     if o.get("errors"):
         L.append("")
+    dq = o.get("data_quality", {})
+    if dq.get("warnings"):
+        L += ["## 0. Data quality — read this before the numbers", ""] + [f"> ⚠️ {w}" for w in dq["warnings"]] + [""]
     sc = o.get("scorecard", {})
     L += ["## 1. Scorecard", "", "| Metric | Now | Before | Change |", "|---|---|---|---|"]
     if "gsc" in sc:
