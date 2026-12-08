@@ -235,6 +235,7 @@ Read `engine.config.json` at the start of any content task: it holds the brand, 
 - Audience: {n['audience']}{(' — mostly in ' + n['region']) if n.get('region') else ''}. Write in {n.get('language') or 'English'}.
 - Propose the topic first and wait for approval before writing; one topic at a time, covered across formats. (The scheduled `daily-drafts` run has standing approval: it decides, records "Decisions made", and never publishes.)
 - Review every draft with `content-feedback` before handing it over; fix every Must fix.
+- Instagram: the `instagram-*` skills (posts, reels, stories, humanizer, comments, replies, DMs, research, analytics, profile); `.claude/references/instagram-bundle.md` holds the shared rules. Draft-only, never automated engagement.
 - LinkedIn: `linkedin-posts` writes; `.claude/references/linkedin-bundle.md` holds the shared rules; `voice-profile.md` and `story-bank.md` hold the author's voice, proven posts and real numbers.
 - Build from current, dated sources: the newest digest in `scanner/sources/digests/`, and check `analytics/opportunities.json` / `analytics/reports/latest.md` before proposing topics — the site's own Search Console, GA4, Bing and Clarity data come first.
 - Check `seo-audit/reports/latest.md` before publishing advice: fix critical site issues before writing more content.

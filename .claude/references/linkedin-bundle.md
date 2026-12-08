@@ -20,6 +20,7 @@ Adapted from **linkedin-skills** by Sergey Bulaev (MIT licence, github.com/serge
 | Reverse-engineer a hook from a post the author admires (or from their own top posts) | `linkedin-hook-extractor` |
 | Audit and rewrite the LinkedIn profile | `linkedin-profile-optimizer` |
 | Run LinkedIn for a team (employee advocacy) | `linkedin-employee-advocacy` |
+| The same jobs on Instagram | the `instagram-*` skills — see `instagram-bundle.md` |
 
 ## How these skills run here (no extra tools)
 

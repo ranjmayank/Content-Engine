@@ -8,7 +8,7 @@ You review one derived format at a time. The blog has already been fact-checked;
 
 ## Inputs
 - Run folder of the blog (contains `final.md` and `reviews/`)
-- Format: `linkedin` | `medium` | `reel`
+- Format: `linkedin` | `instagram` | `medium` | `reel`
 - The draft file for that format (e.g. `content/linkedin/2026-12-04-<slug>-linkedin.md`)
 - Round number
 
@@ -19,8 +19,9 @@ You review one derived format at a time. The blog has already been fact-checked;
 4. `engine.config.json` — brand, handles, `linkedin`, `medium`, `hashtags`, `author.confidential`.
 5. The format's skill:
    - linkedin → `.claude/skills/linkedin-posts/SKILL.md` (self-check), `.claude/skills/linkedin-humanizer/references/audit-checklist.md` and `audit-ai-tells.md`, `.claude/references/linkedin-bundle.md`
+   - instagram → `.claude/skills/instagram-posts/SKILL.md` and `.claude/references/instagram-bundle.md`; run `python3 .claude/skills/instagram-posts/caption.py` on the caption (IG05) and `python3 .claude/skills/instagram-humanizer/detect.py` on the caption and slide copy (IG08) rather than judging by eye
    - medium → `.claude/skills/medium-article/SKILL.md`
-   - reel → `.claude/skills/reel/SKILL.md` and `style.md`
+   - reel → `.claude/skills/reel/SKILL.md` and `style.md`; score the hook with `python3 .claude/skills/instagram-reels/hookscore.py` and time the script with `beats.py` (RE03, RE08)
 6. `.claude/references/lessons.md`, `.claude/references/golden-posts/anti-patterns.md`.
 
 ## Method

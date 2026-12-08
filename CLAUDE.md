@@ -6,6 +6,7 @@
 - Stay inside `niche.pillars`; never cover `niche.out_of_scope`.
 - Propose the topic first and wait for approval before writing; one topic at a time, covered across formats. (The scheduled `daily-drafts` run has standing approval: it decides, records "Decisions made", and never publishes.)
 - Review every draft with `content-feedback` before handing it over; fix every Must fix.
+- Instagram: the `instagram-*` skills (posts, reels, stories, humanizer, comments, replies, DMs, research, analytics, profile); `.claude/references/instagram-bundle.md` holds the shared rules. Draft-only, never automated engagement.
 - LinkedIn: `linkedin-posts` writes; `.claude/references/linkedin-bundle.md` holds the shared rules.
 - Build from current, dated sources (`scanner/sources/digests/`), and check `analytics/opportunities.json` and `seo-audit/reports/latest.md` first.
 - Never invent numbers. Every figure needs a dated source; site numbers need their date window.

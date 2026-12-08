@@ -201,4 +201,26 @@ for f in .claude/agents/seo-aeo-auditor.md .claude/agents/voice-reviewer.md .cla
 grep -q "Mode: outline / outline-review" .claude/skills/blog-pipeline/SKILL.md && grep -q "outline-template.md" .claude/skills/blog-post/SKILL.md \
   && ok "reviewers, pipeline and blog-post skill know the outline template"
 
+echo "11. instagram skills and tools"
+for s in instagram-posts instagram-reels instagram-stories instagram-humanizer instagram-comment-drafter instagram-reply-handler \
+         instagram-dm instagram-viral-research instagram-analytics instagram-profile-optimizer instagram-repurpose; do
+  test -f ".claude/skills/$s/SKILL.md" || { echo "missing skill $s"; exit 1; }
+  grep -q "instagram-bundle.md" ".claude/skills/$s/SKILL.md" || { echo "$s doesn't read the bundle"; exit 1; }; done
+! grep -rqE "~/\.claude/instagram|/ig-[a-z]+\b" .claude/skills/instagram-*/SKILL.md || { echo "leftover original paths"; exit 1; }
+ok "11 instagram skills, all reading instagram-bundle.md"
+printf 'I lost $18,000 because of one missing contract.\nHey guys, today I wanted to talk about content strategy\n' > "$WORK/hooks.txt"
+python3 .claude/skills/instagram-reels/hookscore.py "$WORK/hooks.txt" --json | python3 -c "import json,sys; r=json.load(sys.stdin); r=r if isinstance(r,list) else r.get('hooks', r.get('results', [])); s=sorted(r, key=lambda x: -x['score']); assert s[0]['score'] > s[-1]['score'] and 'contract' in s[0]['hook']" \
+  && ok "hook scorer ranks a concrete hook above a greeting"
+printf 'I lost $18,000 because of one missing contract.\nSection 4. Payment on delivery, not on approval.\nThat one change is worth $18,000 to me.\n' > "$WORK/script.txt"
+python3 .claude/skills/instagram-reels/beats.py "$WORK/script.txt" --target 30 --wpm 165 | grep -q "BEAT SHEET" && ok "beat timer" || { echo "beats failed"; exit 1; }
+printf 'We raised prices 40%% last March and lost one client. Here is the email.\n\nComment PRICING and I will send it.\n\n#pricing #saas\n' > "$WORK/cap.txt"
+(python3 .claude/skills/instagram-posts/caption.py "$WORK/cap.txt" > "$WORK/cap.out" || true); grep -q "WHAT THE FEED SHOWS" "$WORK/cap.out" && ok "caption linter shows the feed cut" || { echo "caption failed"; exit 1; }
+printf "In today's fast-paced world we delve into robust ideas \xe2\x80\x94 stop scrolling.\n" > "$WORK/slop.txt"
+python3 .claude/skills/instagram-humanizer/humanize.py "$WORK/slop.txt" -o "$WORK/clean.txt" >/dev/null 2>&1
+(python3 .claude/skills/instagram-humanizer/detect.py "$WORK/clean.txt" > "$WORK/det.out" || true)
+! grep -qiE "delve|robust|—|stop scrolling" "$WORK/clean.txt" && grep -q "HUMAN SCORE" "$WORK/det.out" \
+  && ok "humanizer strips slop and em dashes; detector scores" || { echo "humanizer failed"; exit 1; }
+printf 'account\tfollowers\tmedian\tviews\thook\n@a\t48000\t11000\t412000\tnobody tells you your first 30 reels are supposed to flop\n' > "$WORK/cap.tsv"
+python3 .claude/skills/instagram-viral-research/swipe.py "$WORK/cap.tsv" --out "$WORK/swipe.md" >/dev/null 2>&1; grep -q "Nobody Tells You" "$WORK/swipe.md" && ok "swipe file names formulas from instagram-reels/hooks.json" || { echo "swipe failed"; exit 1; }
+
 echo "All tests passed."

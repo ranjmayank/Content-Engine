@@ -60,3 +60,19 @@ Each format's skill owns the detail. The rows here are that skill's own self-che
 | RE08 | Length fits the type (Short / Standard / Long) | minor |
 | RE09 | CTA: one sentence, "Comment KEYWORD", says what they get; DM message + UTM link ready | major |
 | RE10 | Caption: hook + "Comment KEYWORD" in the first ~125 characters; "Sources: who, date"; 3–5 hashtags | major |
+
+## IG — Instagram carousel / post + caption (skill: `instagram-posts`, tools: `caption.py`, `instagram-humanizer`)
+
+| ID | Check | Severity |
+|---|---|---|
+| IG01 | Cover is the hook in 6 words or fewer, legible at grid size | major |
+| IG02 | 6–10 slides; one idea per slide, headline 3–7 words, ≤25 words under it; slide 2 stands alone | major |
+| IG03 | Recap slide readable with no context (the one people send); handle on every slide; slides numbered | minor |
+| IG04 | One ask on the last slide and in the caption (save, comment KEYWORD, or follow) | major |
+| IG05 | `caption.py`: no FAIL; the first ~125 visible characters carry the hook (post) or the ask (Reel caption) | major |
+| IG06 | Up to `instagram.hashtags_max` (5) specific hashtags; no `#viral`/`#fyp`; search terms in the caption as words | minor |
+| IG07 | No link in the caption (bio, Story link sticker or DM) | major |
+| IG08 | `instagram-humanizer` `detect.py`: PASS (overall ≥70, no check below 55) | major |
+| IG09 | Alt text written for the cover (and every image) | minor |
+| IG10 | Every number from the blog's verified facts or the story bank; `{{your number}}` routed to `needs_input` | blocker |
+

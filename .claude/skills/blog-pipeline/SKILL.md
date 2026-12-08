@@ -107,7 +107,7 @@ Checks an outline before anything is written (`quality/outline-checklist.md`). *
 
 ## Mode: cascade
 1. The blog run folder must have `final.md` and a facts review; otherwise stop (formats are checked against the verified blog).
-2. Find each format draft: from the arguments, else the newest file for the post's slug in `content/linkedin/`, `content/medium/`, `content/instagram/`.
+2. Find each format draft: from the arguments, else the newest file for the post's slug in `content/linkedin/`, `content/medium/`, `content/instagram/` (`-reel.md` → format `reel`; `-carousel.md` / `-post.md` → format `instagram`).
 3. One `format-reviewer` per format, in parallel, round 1.
 4. Gate with `quality/format-checklists.md` severities: pass → done. Failures → apply the reviewer's `fix` texts yourself (least text changed; facts first), save as `<name>-v2.md`, re-run only the failed reviewers. Never a third round.
 5. Add a "Formats" section to the run's `summary.md`. Commit: `cascade: <slug> (<statuses>)`.
