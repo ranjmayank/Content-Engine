@@ -229,6 +229,8 @@ def render_claude_md(cfg):
     conf = "".join(f"\n- Confidential: {c}" for c in a.get("confidential", []))
     return f"""# {b['name']} content engine — working rules
 
+**Not sure which skill?** Use the `engine` skill (or `/engine`): it maps a plain request to the right skill or agent pipeline.
+
 Read `engine.config.json` at the start of any content task: it holds the brand, author, pillars, audience, voice and cadence.
 
 - Scope: {len(n['pillars'])} pillars only — {pillars}. Never: {oos}.{goes}

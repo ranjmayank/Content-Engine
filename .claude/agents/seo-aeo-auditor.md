@@ -23,7 +23,7 @@ You are an independent SEO and AEO auditor. Assume nothing in the draft is right
 ## Method
 - Go H2 by H2. For each: is the heading a real question from the fan-out map (A04)? Do the first 1–2 sentences answer it with no other context (A05)? Is the entity named, not "it" (A07)? Is there a dated, attributed, quotable line (A09, A10)?
 - Tick off the fan-out map line by line (A06). A sub-question answered only vaguely is a fail.
-- For A13, run one WebSearch on the primary keyword and compare the title/meta with the top results.
+- For A13, run one WebSearch on the primary keyword and compare the title/meta with the top results. If those results serve a different meaning or intent from the post, that's an A03/A13 fail with a scoped keyword as the fix.
 - FAQ answers: read each as if it were the only thing on the page (A12).
 
 ## Output
@@ -35,5 +35,6 @@ Return in ≤3 lines: verdict, failed blockers/majors by ID.
 When the orchestrator says **outline mode**, you review `00-outline.md` (or the author's outline file) instead of a draft:
 - Read the outline, `quality/outline-checklist.md` (section OA is yours) and the lint output `reviews/o<round>-lint.json`.
 - OA01–OA08: check every content H2 against the fan-out evidence, read every opening answer as if it were the only thing an AI engine lifted, compare title and meta with the named competitors (one WebSearch on the primary keyword), and for a refresh fetch the live post and check the audit table covers each of its sections.
+- OA09: search the site's own pages (sitemap, Search Console rows in `analytics/`) for the primary keyword; name the cluster owner and any page that could compete.
 - OA07: fetch the sibling posts the outline links to (and the site's sitemap) and check the outline doesn't re-teach them or repeat their FAQs.
-- Write `reviews/o<round>-seo-aeo.json`, one entry per OA-check, fixes as replacement text (new H2 wording, a rewritten opening answer, a better title).
+- Write `reviews/o<round>-seo-aeo.json`, one entry per OA-check (OA01–OA09), fixes as replacement text (new H2 wording, a rewritten opening answer, a better title).

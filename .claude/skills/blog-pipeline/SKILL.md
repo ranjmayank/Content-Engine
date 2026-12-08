@@ -47,6 +47,13 @@ No mode given and only a topic → **new**. Only a file path → **review** (or 
 ### 0b. Preflight — can agents open sources?
 The brief and the fact checker need web fetch. Make one fetch of a source the run will need. If it's refused or waits on a permission nobody answers, stop with status `needs_input` ("allow web fetch for this project") instead of running reviewers that can't verify anything.
 
+### 0c. Intake — ask everything once, at the start (new and outline modes)
+The agents should never stop halfway with questions the author could have answered up front.
+1. Read `.claude/references/standing-answers.md`, `lessons.md` and `story-bank.md`. Everything answered there is **not asked again**.
+2. Work out what this topic will need from the author: topic approval and tier · which anchors (propose story-bank lines that fit) · permission to show their own data or pages, if not standing · a "before" example or real number the angle depends on · how to get the real AI-assistant test (they paste it, a connected browser runs it, or "Not run") · any source only they can open.
+3. Ask them **in one message** (one AskUserQuestion call where available: up to 4 questions, choices pre-filled from the story bank and data). Unattended: take the standing answers, leave `[YOUR LINE: …]` / "Not run" for the rest, and carry on.
+4. Save `00-intake.md` in the run folder (answers + what's still open). Answers that will come up again → append to standing-answers.md under "Answers to past questions" (only with the author's OK). `blog-brief` and the writer read `00-intake.md`.
+
 ### 1. By mode
 **new**
 - If the topic isn't approved (today's `content/topic-lists/` pick or a topic the user named in this conversation), produce a topic card per the `blog-post` skill and **stop for approval**.
@@ -75,7 +82,7 @@ Expect `01-draft-v1.md` and `01-writer-notes.md`.
 
 ### 4. Review round 1
 1. `python3 scripts/seo_lint.py <run>/01-draft-v1.md --out <run>/reviews/r1-lint.json`
-2. Then, in parallel: `seo-aeo-auditor`, `voice-reviewer`, `fact-checker` (run folder, round = 1, draft file name).
+2. Then, in parallel, the reviewers for this tier from `pipeline.reviewers` (default **Deep:** `seo-aeo-auditor`, `voice-reviewer`, `fact-checker` · **Decode:** `fact-checker` only, plus a quick `content-feedback` pass by you) — run folder, round = 1, draft file name. Checks owned by a reviewer that didn't run are reported as "not run (tier)" in `summary.md`, never as passes.
 
 ### 5. Gate
 Read every `reviews/r<round>-*.json`, apply checklist §G, write `gate.json`:
@@ -100,8 +107,8 @@ Expect `0<n+1>-draft-v<n+1>.md` + changelog. Lint again (`r<n+1>-lint.json`), re
 Checks an outline before anything is written (`quality/outline-checklist.md`). **outline** first runs `blog-brief` for the topic (steps 0–2 above) and reviews its `00-outline.md`; **outline-review** takes the author's file.
 1. **Set up:** run folder as in step 0. For a .docx, convert it: `pandoc <file> -t gfm --wrap=none -o <run>/00-outline.md`; otherwise copy it there. Keep the original untouched.
 2. **Lint:** `python3 scripts/outline_lint.py <run>/00-outline.md --out <run>/reviews/o1-lint.json`.
-3. **Review, in parallel, in outline mode:** `seo-aeo-auditor` (OA), `voice-reviewer` (OV), `fact-checker` (OF). Tell each "outline mode", the round and the file.
-4. **Gate** (outline-checklist §G) → `gate-outline.json`. Fails and round 1 → `blog-editor` in outline mode → `00-outline-v2.md`, then lint + only the reviewers that failed. Never a third round.
+3. **Review, in parallel, in outline mode:** `seo-aeo-auditor` (OA), `voice-reviewer` (OV), `fact-checker` (OF). Tell each "outline mode", the round and the file. The fact checker verifies against `sources/` (saved by the brief) and re-opens live pages only as its agent file says.
+4. **Gate** (outline-checklist §G) → `gate-outline.json`. Fails and round 1 → `blog-editor` in outline mode → `00-outline-v2.md`, then lint + only the reviewers that failed (or all three if `pipeline.outline_round2` is `"all"`). If the editor changed the primary keyword, the SEO/AEO reviewer re-runs regardless. Never a third round.
 5. **Hand over:** `outline-summary.md` — status, the fixes made, open check IDs, every number that's still unverified, questions for the author. For **outline-review**, also list the changes as before → after so the author can apply them to their own document; don't overwrite their file.
 6. Reply in ≤8 lines: status, the 3 most important fixes, open questions, path to the reviewed outline. Stop: writing starts only after the author approves (then `/blog-pipeline new` uses this run folder).
 

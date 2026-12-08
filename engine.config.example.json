@@ -253,7 +253,18 @@
     },
     "confidential_terms": [],
     "confidential_replacement": "a company I work with",
-    "out_of_scope_terms": []
+    "out_of_scope_terms": [],
+    "reviewers": {
+      "deep": [
+        "seo-aeo-auditor",
+        "voice-reviewer",
+        "fact-checker"
+      ],
+      "decode": [
+        "fact-checker"
+      ]
+    },
+    "outline_round2": "failed_only"
   },
   "config_version": 2
 }

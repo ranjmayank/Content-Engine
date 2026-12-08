@@ -18,6 +18,15 @@ Refresh outline for /blog/usage-based-pricing-guide/. Approve or edit this befor
 | Tier and length | Deep refresh, 2,000–2,600 words |
 | Category and tags | Pricing & packaging · pricing, SaaS, billing |
 | Refresh date | 15 Apr 2026 |
+| Audience | SaaS founders and growth leads deciding on pricing |
+
+## Site data
+
+| Query | Impressions | Position | CTR | Ranking URL | Window |
+|---|---|---|---|---|---|
+| usage-based pricing | 210 | 18.4 | 0% | /blog/usage-based-pricing-guide/ | Oct 2025 – Jan 2026 |
+
+**New or update:** update the existing URL. **Cluster owner:** this post. **Cannibalisation risk:** none found.
 
 ## Audit of the current post
 
@@ -37,10 +46,10 @@ The top results define the term and stop. None show a test.
 
 ### What ChatGPT and Perplexity answered (14 Jan 2026)
 
-| Assistant | What it covered | What it got wrong or missed |
-|---|---|---|
-| ChatGPT | Definition and examples | No data, no test |
-| Perplexity | Definition, two vendor pages | Cited only vendors |
+| Assistant | Date | Prompt | Sources it cited | What it covered | What it got wrong or missed |
+|---|---|---|---|---|---|
+| ChatGPT | 14 Jan 2026 | what is usage-based pricing | none | Definition and examples | No data, no test |
+| Perplexity | 14 Jan 2026 | what is usage-based pricing | two vendor pages | Definition | Cited only vendors |
 
 **What this means for the post**
 - **The gap they all leave:** when not to switch, and how to test first. That's H2s 3 and 4.
@@ -75,6 +84,7 @@ The top results define the term and stop. None show a test.
 - **Opening answer:** Usage-based pricing is a SaaS pricing model that charges customers for the units they use, such as API calls or messages.
 
 ### H2 2: How common is usage-based pricing in 2026? (~400 words)
+- **Sources:** S1
 - **Opening answer:** Usage-based pricing is offered by more SaaS firms in 2026 than in 2025, according to the Example Pricing Survey published on 12 January 2026.
 
 ### H2 3: When should a SaaS team not switch to usage-based pricing? (~450 words)
@@ -117,10 +127,12 @@ The takeaway and what to watch next.
 
 ### Source cards
 
-| Source | Date | Who says it | Key facts | Opened | Note |
-|---|---|---|---|---|---|
-| [Example Pricing Survey 2026](https://research.example.org/pricing-survey-2026) | 12 Jan 2026 | Independent survey | More firms offer usage plans; hybrid most common | yes | Sample in the method page |
-| Site data: Search Console for this URL | Oct 2025 – Jan 2026 | First-party | 210 impressions, position 18.4; "pricing test" 40, pos 31.0 | yes | |
+| ID | Source | Date | Who says it | Opened | Key facts | Evidence (≤25 words) | Limitations | Used in |
+|---|---|---|---|---|---|---|---|---|
+| S1 | [Example Pricing Survey 2026](https://research.example.org/pricing-survey-2026) | 12 Jan 2026 | Independent survey | yes | More firms offer usage plans; hybrid most common | "more firms now offer a usage plan" | Sample size in method page | H2 2, TL;DR |
+| S2 | Site data: Search Console for this URL | Oct 2025 – Jan 2026 | First-party | yes | 210 impressions, position 18.4; "pricing test" 40, pos 31.0 | — | 3-month window | H2 1, H2 4 |
 
 ### Still needed from you before writing
 - Approve or edit this outline
+
+**Approval:** pending

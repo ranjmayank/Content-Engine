@@ -61,6 +61,16 @@ Walk through `docs/ACCESS.md` in order and record each answer. For anything that
 
 After each connector they add, set it to `true` under `integrations` in `engine.config.json`.
 
+## Step 3b — Your stories and permissions (15 minutes, saves a question on every post)
+
+The writing agents stop when they need something only the author has: a real story, a number, a permission. Collect it once now.
+
+1. **Story bank:** run a short `linkedin-interviewer` session (it works for every channel, not just LinkedIn): 5–8 entries across Receipts (real numbers with source and date), Shipped (things they built), Scars (what went wrong and what it cost), Positions (what they believe that others don't). Each entry with where it can be checked. Write to `.claude/references/story-bank.md`.
+2. **Standing answers:** ask the permission questions in `.claude/references/standing-answers.md` (one AskUserQuestion call where available) — show own Search Console data in posts? name own older posts as examples? drafted work-moment wording OK if marked? quotes from a publication's transcript? how to run the AI-answer check? Write the answers there.
+3. **Voice:** if they have 3+ published posts, offer `linkedin-humanizer --mode profile` to fill `voice-profile.md` (and its Instagram section from 3 Reels or captions).
+
+Skippable — say what it costs: "Without these, most posts will stop to ask you for a story or a permission."
+
 ## Step 4 — First run
 
 1. Actions → "Daily fuel scan" → Run workflow. Then open `scanner/sources/SOURCES.md` together and fix or remove any 🔴 source.
